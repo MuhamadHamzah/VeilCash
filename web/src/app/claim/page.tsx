@@ -300,7 +300,7 @@ export default function ClaimNotePage() {
             data-testid="claim-submit-btn"
             onClick={handleClaim}
             disabled={claiming || !noteStatus || !noteStatus.onChain || noteStatus.remaining === 0}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--vc-accent)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--vc-accent-hover)] disabled:opacity-50"
+            className="vc-gold-cta inline-flex min-h-11 w-full items-center justify-center rounded-lg px-5 text-sm font-semibold disabled:opacity-50"
           >
             {claiming ? "Generating ZK proof & settling…" : "Generate ZK proof & claim USDC"}
           </button>

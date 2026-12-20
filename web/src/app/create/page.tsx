@@ -511,7 +511,7 @@ export default function CreateNotePage() {
               type="submit"
               data-testid="create-note-submit"
               disabled={submitting}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--vc-accent)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--vc-accent-hover)] disabled:opacity-60"
+              className="vc-gold-cta inline-flex min-h-11 w-full items-center justify-center rounded-lg px-5 text-sm font-semibold disabled:opacity-60"
             >
               {submitting ? "Minting note on Soroban…" : "Create cash note"}
             </button>

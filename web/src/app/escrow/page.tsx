@@ -272,7 +272,7 @@ export default function EscrowPage() {
                 data-testid="escrow-init-btn"
                 onClick={handleInit}
                 disabled={busy !== null}
-                className="inline-flex min-h-11 items-center rounded-lg bg-[var(--vc-accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--vc-accent-hover)] disabled:opacity-50"
+                className="vc-gold-cta inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold disabled:opacity-50"
               >
                 {busy === "init" ? "Initializing…" : "Initialize escrow"}
               </button>

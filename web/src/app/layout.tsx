@@ -27,6 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://veilcash.xyz"),
   title: "VeilCash — Zero-Knowledge Digital Cash Links on Stellar",
   description:
     "Private, seedless USDC cash notes and multi-claim drops on Stellar Soroban with selective-disclosure compliance receipts.",
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-dvh flex flex-col">
         <header
           data-print-hide="true"
-          className="sticky top-0 z-20 border-b border-[var(--vc-border-hairline)] bg-[var(--vc-bg-page)]"
+          className="sticky top-0 z-20 border-b border-[var(--vc-border-hairline)] bg-[#050505]/95"
         >
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0">
             <Link

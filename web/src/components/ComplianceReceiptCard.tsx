@@ -131,7 +131,7 @@ export function ComplianceReceiptCard({ receipt }: ComplianceReceiptCardProps) {
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--vc-accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--vc-accent-hover)]"
+          className="vc-gold-cta inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold"
         >
           {copied ? (
             <>

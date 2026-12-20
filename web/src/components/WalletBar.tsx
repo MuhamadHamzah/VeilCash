@@ -287,7 +287,7 @@ export function WalletBar({
           data-testid="cavos-login-btn"
           onClick={handleConnectCavos}
           disabled={busy !== null}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--vc-accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--vc-accent-hover)] disabled:opacity-50"
+          className="vc-gold-cta inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:opacity-50"
         >
           <Wallet className="size-4" strokeWidth={1.5} aria-hidden="true" />
           {busy === "cavos" ? "Connecting Cavos…" : "Connect with Cavos"}

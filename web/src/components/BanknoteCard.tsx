@@ -120,13 +120,13 @@ export function BanknoteCard({
       <article
         data-testid="banknote-card"
         data-print-note="true"
-        className="relative overflow-hidden rounded-2xl border border-[var(--vc-border-strong)] bg-[var(--vc-bg-surface)] p-5 sm:p-6"
+        className="relative overflow-hidden rounded-2xl border border-[var(--vc-border-strong)] bg-[#0e0d0b] p-5 sm:p-6"
       >
-        {/* Engraved corner registration marks */}
+        {/* Engraved gold guilloché pattern */}
         <svg
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full text-[var(--vc-accent)]"
-          style={{ opacity: 0.14 }}
+          className="pointer-events-none absolute inset-0 h-full w-full text-[#e6c277]"
+          style={{ opacity: 0.16 }}
         >
           <defs>
             <pattern
@@ -146,17 +146,17 @@ export function BanknoteCard({
           <rect width="100%" height="100%" fill="url(#vc-guilloche)" />
         </svg>
 
-        <div className="relative rounded-xl border border-[var(--vc-accent)]/30 bg-[var(--vc-bg-surface)]/95 p-5 sm:p-6">
+        <div className="relative rounded-xl border border-[#e6c277]/35 bg-[#0e0d0b]/95 p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs text-[var(--vc-text-muted)]">
-                <VeilCashLogo size={24} />
-                <span className="font-mono tracking-normal">{serial}</span>
+                <VeilCashLogo size={26} />
+                <span className="font-mono tracking-normal text-[#e6c277]/90">{serial}</span>
                 <span aria-hidden="true">·</span>
                 <span>{isPreview ? "Bearer instrument preview" : "Digital bearer note"}</span>
               </div>
               <p
-                className="mt-2 text-3xl font-medium tracking-tight tabular-nums text-[var(--vc-text-primary)] sm:text-4xl"
+                className="vc-metallic-text mt-2 text-3xl font-medium tracking-tight tabular-nums sm:text-4xl"
                 style={{ fontFamily: "var(--font-display), Georgia, serif" }}
               >
                 {amountUsdc} USDC
@@ -206,7 +206,7 @@ export function BanknoteCard({
             {qrDataUrl ? (
               <div
                 data-testid="note-qr"
-                className="flex shrink-0 flex-col items-center rounded-lg border border-[var(--vc-border-hairline)] bg-white p-2"
+                className="flex shrink-0 flex-col items-center rounded-lg border border-[#e6c277]/35 bg-white p-2.5"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -215,7 +215,7 @@ export function BanknoteCard({
                   className="size-44 sm:size-48"
                   style={{ imageRendering: "pixelated" }}
                 />
-                <span className="mt-1 font-mono text-[10px] text-[var(--vc-text-muted)]">
+                <span className="mt-1 font-mono text-[10px] text-[#1f1b16]">
                   Scan to claim
                 </span>
               </div>
@@ -269,7 +269,7 @@ export function BanknoteCard({
                 type="button"
                 data-testid="copy-claim-link"
                 onClick={handleCopyLink}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--vc-accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--vc-accent-hover)]"
+                className="vc-gold-cta inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold"
               >
                 {copied ? (
                   <>
