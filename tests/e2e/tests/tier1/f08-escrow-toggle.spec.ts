@@ -212,7 +212,7 @@ test.describe("F08: Trustless Work / Soroban Milestone Escrow", { tag: ["@tier1"
     if (isDryRun()) {
       const escrowHex = "22".repeat(32);
       const note = makeEscrowNote(escrowHex);
-      const link = buildNoteLink("https://veilcash.xyz", note);
+      const link = buildNoteLink("https://veilcash.pro", note);
       expect(new URL(link).hash).toContain(`esc=${escrowHex}`);
       const parsed = parseNoteLink(link);
       expect(parsed.escrowId).toBe(escrowHex);
@@ -283,7 +283,7 @@ test.describe("F08: Trustless Work / Soroban Milestone Escrow", { tag: ["@tier1"
     };
 
     if (isDryRun()) {
-      const url = buildNoteLink("https://veilcash.xyz", note);
+      const url = buildNoteLink("https://veilcash.pro", note);
       const parsed = parseNoteLink(url);
       expect(parsed.escrowId).toBe(escrowHex);
       expect(validateComplianceReceipt(receipt).valid).toBe(true);

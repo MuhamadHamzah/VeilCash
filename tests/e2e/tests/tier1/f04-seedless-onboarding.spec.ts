@@ -118,7 +118,7 @@ test.describe("F04: Seedless Onboarding (Cavos & Passkey Kit)", { tag: ["@tier1"
               rp: { name: "VeilCash", id: location.hostname },
               user: {
                 id: new Uint8Array(16).fill(4),
-                name: "f04@veilcash.xyz",
+                name: "f04@veilcash.pro",
                 displayName: "F04 User",
               },
               pubKeyCredParams: [{ type: "public-key", alg: -7 }],
@@ -229,7 +229,7 @@ test.describe("F04: Seedless Onboarding (Cavos & Passkey Kit)", { tag: ["@tier1"
               rp: { name: "VeilCash", id: location.hostname },
               user: {
                 id: new Uint8Array(16).fill(9),
-                name: "returning@veilcash.xyz",
+                name: "returning@veilcash.pro",
                 displayName: "Returning User",
               },
               pubKeyCredParams: [{ type: "public-key", alg: -7 }],

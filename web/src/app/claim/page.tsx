@@ -189,7 +189,7 @@ export default function ClaimNotePage() {
               type="text"
               value={noteInput}
               onChange={(e) => setNoteInput(e.target.value)}
-              placeholder="https://veilcash.xyz/claim/#v=1&s=..."
+              placeholder="https://veilcash.pro/claim/#v=1&s=..."
               className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--vc-border-strong)] bg-[var(--vc-bg-page)] px-3 font-mono text-xs text-[var(--vc-text-primary)]"
             />
             <button

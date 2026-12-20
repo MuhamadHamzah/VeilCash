@@ -184,7 +184,7 @@ test.describe(
         );
         expect(res.valid, `currency="${badCur}" must fail`).toBe(false);
 
-        const forgedUrl = `https://veilcash.xyz/claim#v=1&s=${SAMPLE_SECRET}&c=${SAMPLE_COMMITMENT}&i=0&a=10000000&n=1&m=voucher&cur=${encodeURIComponent(badCur)}&val=1.00&esc=&memo=`;
+        const forgedUrl = `https://veilcash.pro/claim#v=1&s=${SAMPLE_SECRET}&c=${SAMPLE_COMMITMENT}&i=0&a=10000000&n=1&m=voucher&cur=${encodeURIComponent(badCur)}&val=1.00&esc=&memo=`;
         expect(() => parseNoteLink(forgedUrl)).toThrow(/currency/i);
       }
 
@@ -223,7 +223,7 @@ test.describe(
       });
       expect(validateNoteLink(tinyIdr).valid).toBe(true);
       expect(validateNoteLink(hugeIdr).valid).toBe(true);
-      expect(parseNoteLink(buildNoteLink("https://veilcash.xyz", hugeIdr)).localAmount).toBe(
+      expect(parseNoteLink(buildNoteLink("https://veilcash.pro", hugeIdr)).localAmount).toBe(
         "16000000000.00",
       );
 

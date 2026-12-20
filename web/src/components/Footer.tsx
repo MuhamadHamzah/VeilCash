@@ -275,7 +275,7 @@ export function Footer() {
         {/* Bottom contract & spec meta bar */}
         <div className="mt-12 flex flex-col gap-4 border-t border-[#e6c277]/12 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--vc-text-muted)]">
-            <span className="text-[var(--vc-text-secondary)]">veilcash.xyz</span>
+            <span className="text-[var(--vc-text-secondary)]">veilcash.pro</span>
             <span aria-hidden="true">·</span>
             <span>BN254 Groth16 · Poseidon Depth-16 · Soroban</span>
           </div>

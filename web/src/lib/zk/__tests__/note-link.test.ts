@@ -46,7 +46,7 @@ describe("zk/note-link", () => {
   });
 
   it("rejects query-only links, bad Fr scalars, mode/totalClaims mismatches, and unsupported currencies", () => {
-    expect(() => decodeNoteLink("https://veilcash.xyz/claim?v=1&s=00")).toThrow(NoteLinkError);
+    expect(() => decodeNoteLink("https://veilcash.pro/claim?v=1&s=00")).toThrow(NoteLinkError);
 
     const valid = encodeNoteLink({
       secret: sampleSecret,
@@ -72,8 +72,8 @@ describe("zk/note-link", () => {
     const sHex = sampleSecret.toString(16).padStart(64, "0");
     const cHex = sampleCommitment.toString(16).padStart(64, "0");
     const leakUrls = [
-      `https://veilcash.xyz/claim?src=qr&v=1&s=${sHex}&c=${cHex}&i=0&a=10000000&n=1&m=0&cur=USD`,
-      `https://veilcash.xyz/claim/?leak=1&s=${sHex}&v=1&c=${cHex}&i=0&a=10000000&n=1&m=0&cur=USD`,
+      `https://veilcash.pro/claim?src=qr&v=1&s=${sHex}&c=${cHex}&i=0&a=10000000&n=1&m=0&cur=USD`,
+      `https://veilcash.pro/claim/?leak=1&s=${sHex}&v=1&c=${cHex}&i=0&a=10000000&n=1&m=0&cur=USD`,
       `/claim?v=1&s=${sHex}&c=${cHex}&i=0&a=10000000&n=1&m=0&cur=USD`,
     ];
 

@@ -27,7 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://veilcash.xyz"),
+  metadataBase: new URL("https://veilcash.pro"),
   title: "VeilCash: Zero-Knowledge Digital Cash Links on Stellar",
   description:
     "Private, seedless USDC cash notes and multi-claim drops on Stellar Soroban with selective-disclosure compliance receipts.",

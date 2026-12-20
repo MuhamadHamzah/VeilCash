@@ -43,7 +43,7 @@ test.describe("B02: Multi-Claim DANA Kaget Drop Boundaries", { tag: ["@tier2", "
 
     const minValidDrop = makeValidDrop({ totalClaims: 2 });
     expect(validateNoteLink(minValidDrop).valid).toBe(true);
-    const link = buildNoteLink("https://veilcash.xyz", minValidDrop);
+    const link = buildNoteLink("https://veilcash.pro", minValidDrop);
     expect(parseNoteLink(link).totalClaims).toBe(2);
 
     if (isDryRun()) {
@@ -95,7 +95,7 @@ test.describe("B02: Multi-Claim DANA Kaget Drop Boundaries", { tag: ["@tier2", "
   }) => {
     const maxDrop = makeValidDrop({ totalClaims: 100 });
     expect(validateNoteLink(maxDrop).valid).toBe(true);
-    expect(parseNoteLink(buildNoteLink("https://veilcash.xyz", maxDrop)).totalClaims).toBe(100);
+    expect(parseNoteLink(buildNoteLink("https://veilcash.pro", maxDrop)).totalClaims).toBe(100);
 
     expect(validateNoteLink(makeValidDrop({ totalClaims: 101 })).valid).toBe(false);
     expect(validateNoteLink(makeValidDrop({ totalClaims: 1000 })).valid).toBe(false);

@@ -64,7 +64,7 @@ test.describe("F02: Multi-Claim DANA Kaget Drop Creation", { tag: ["@tier1", "@f
       const drop = makeDropPayload({ totalClaims: 5, amountStroops: "2000000" });
       expect(validateNoteLink(drop).valid).toBe(true);
 
-      const url = buildNoteLink("https://veilcash.xyz", drop);
+      const url = buildNoteLink("https://veilcash.pro", drop);
       const parsed = parseNoteLink(url);
       expect(parsed.mode).toBe("drop");
       expect(parsed.totalClaims).toBe(5);
@@ -101,7 +101,7 @@ test.describe("F02: Multi-Claim DANA Kaget Drop Creation", { tag: ["@tier1", "@f
           totalClaims: slots,
           amountStroops: perClaimStroops.toString(),
         });
-        const link = buildNoteLink("https://veilcash.xyz", payload);
+        const link = buildNoteLink("https://veilcash.pro", payload);
         const parsed = parseNoteLink(link);
         expect(parsed.totalClaims).toBe(slots);
         expect(parsed.amountStroops).toBe(perClaimStroops.toString());
@@ -140,7 +140,7 @@ test.describe("F02: Multi-Claim DANA Kaget Drop Creation", { tag: ["@tier1", "@f
   }) => {
     if (isDryRun()) {
       const payload = makeDropPayload({ totalClaims: 8, amountStroops: "12500000" });
-      const canonical = buildNoteLink("https://veilcash.xyz", payload);
+      const canonical = buildNoteLink("https://veilcash.pro", payload);
       expect(new URL(canonical).hash).toContain("m=drop");
       expect(new URL(canonical).hash).toContain("n=8");
       expect(parseNoteLink(canonical).mode).toBe("drop");
@@ -160,7 +160,7 @@ test.describe("F02: Multi-Claim DANA Kaget Drop Creation", { tag: ["@tier1", "@f
         esc: "",
         memo: payload.memo,
       });
-      const compatUrl = `https://veilcash.xyz/claim#note=${encodeURIComponent(compatParams.toString())}`;
+      const compatUrl = `https://veilcash.pro/claim#note=${encodeURIComponent(compatParams.toString())}`;
       const compatParsed = parseNoteLink(compatUrl);
       expect(compatParsed.mode).toBe("drop");
       expect(compatParsed.totalClaims).toBe(8);
@@ -219,7 +219,7 @@ test.describe("F02: Multi-Claim DANA Kaget Drop Creation", { tag: ["@tier1", "@f
     if (isDryRun()) {
       const memo = "Eid Mubarak - 4 slots 🎉!";
       const payload = makeDropPayload({ totalClaims: 4, memo });
-      const url = buildNoteLink("https://veilcash.xyz", payload);
+      const url = buildNoteLink("https://veilcash.pro", payload);
       const parsed = parseNoteLink(url);
       expect(parsed.memo).toBe(memo);
       expect(parsed.totalClaims).toBe(4);

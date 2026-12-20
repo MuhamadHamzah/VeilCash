@@ -1,4 +1,4 @@
-# VeilCash (`veilcash.xyz`) Design System
+# VeilCash (`veilcash.pro`) Design System
 
 Synthesized from the downloaded anti-slop and modern UI skills in `.design-skills/`:
 - `anthropics/skills` (`frontend-design`)

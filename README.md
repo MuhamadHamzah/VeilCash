@@ -1,4 +1,4 @@
-# VeilCash (`veilcash.xyz`)
+# VeilCash (`veilcash.pro`)
 
 **Zero-Knowledge USDC Bearer Notes & Multi-Claim Drops on Stellar/Soroban.**
 
@@ -151,7 +151,7 @@ npx playwright test tests/tier1/f09-cloudflare-static.spec.ts tests/tier1/f06-co
 
 ---
 
-## 7. Deploying to Cloudflare Pages (`veilcash.xyz`)
+## 7. Deploying to Cloudflare Pages (`veilcash.pro`)
 
 VeilCash is built exclusively as a static Next.js export (`output: 'export'`, `images: { unoptimized: true }`, zero Vercel dependencies or configs) configured in [`wrangler.toml`](wrangler.toml) with `pages_build_output_dir = "web/out"`.
 
@@ -168,7 +168,7 @@ npm run pages:deploy
    - **Build command:** `npm --prefix web install && npm --prefix web run build`
    - **Build output directory:** `web/out`
 3. (Optional) Add environment variables from `web/.env.example` (`NEXT_PUBLIC_CAVOS_APP_ID`, `NEXT_PUBLIC_TW_API_KEY`, etc.).
-4. Attach custom domain **`veilcash.xyz`** under **Custom domains**.
+4. Attach custom domain **`veilcash.pro`** under **Custom domains**.
 
 ---
 

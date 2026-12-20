@@ -67,7 +67,7 @@ export function BanknoteCard({
 
   useEffect(() => {
     let active = true;
-    const target = claimLink || "https://veilcash.xyz/claim/";
+    const target = claimLink || "https://veilcash.pro/claim/";
     QRCode.toDataURL(target, {
       width: 360,
       margin: 3,

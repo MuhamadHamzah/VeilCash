@@ -82,7 +82,7 @@ test.describe("F01: 1-on-1 Private Cash Note Creation", { tag: ["@tier1", "@f01"
       expect(validation.valid).toBe(true);
       expect(validation.errors).toEqual([]);
 
-      const link = buildNoteLink("https://veilcash.xyz", payload);
+      const link = buildNoteLink("https://veilcash.pro", payload);
       const parsed = parseNoteLink(link);
       expect(parsed.mode).toBe("voucher");
       expect(parsed.totalClaims).toBe(1);
@@ -177,7 +177,7 @@ test.describe("F01: 1-on-1 Private Cash Note Creation", { tag: ["@tier1", "@f01"
         localAmount: "5.00",
         memo: "Coffee voucher",
       });
-      const url = buildNoteLink("https://veilcash.xyz", payload);
+      const url = buildNoteLink("https://veilcash.pro", payload);
       const parsedUrl = new URL(url);
       expect(parsedUrl.search).toBe("");
       expect(parsedUrl.pathname).toBe("/claim");
@@ -254,8 +254,8 @@ test.describe("F01: 1-on-1 Private Cash Note Creation", { tag: ["@tier1", "@f01"
       expect(p1.secret).not.toBe(p2.secret);
       expect(p1.commitment).not.toBe(p2.commitment);
 
-      const u1 = buildNoteLink("https://veilcash.xyz", p1);
-      const u2 = buildNoteLink("https://veilcash.xyz", p2);
+      const u1 = buildNoteLink("https://veilcash.pro", p1);
+      const u2 = buildNoteLink("https://veilcash.pro", p2);
       expect(u1).not.toBe(u2);
       expect(parseNoteLink(u1).secret).toBe(p1.secret);
       expect(parseNoteLink(u2).secret).toBe(p2.secret);
@@ -316,7 +316,7 @@ test.describe("F01: 1-on-1 Private Cash Note Creation", { tag: ["@tier1", "@f01"
       expect(typeof hasDeployedContracts(cfg)).toBe("boolean");
 
       const payload = makeVoucherPayload({ leafIndex: 7, amountStroops: "10000000" });
-      const link = buildNoteLink("https://veilcash.xyz", payload);
+      const link = buildNoteLink("https://veilcash.pro", payload);
       expect(parseNoteLink(link).leafIndex).toBe(7);
       return;
     }

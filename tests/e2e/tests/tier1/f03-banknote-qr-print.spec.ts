@@ -195,7 +195,7 @@ test.describe("F03: Interactive Banknote Card, QR, Share & Print", { tag: ["@tie
   }) => {
     if (isDryRun()) {
       const payload = makeSampleNote({ memo: "WhatsApp & Telegram test" });
-      const claimUrl = buildNoteLink("https://veilcash.xyz", payload);
+      const claimUrl = buildNoteLink("https://veilcash.pro", payload);
       const waHref = `https://wa.me/?text=${encodeURIComponent(`Claim your VeilCash note: ${claimUrl}`)}`;
       const tgHref = `https://t.me/share/url?url=${encodeURIComponent(claimUrl)}&text=${encodeURIComponent("VeilCash Note")}`;
 
@@ -252,7 +252,7 @@ test.describe("F03: Interactive Banknote Card, QR, Share & Print", { tag: ["@tie
   }) => {
     if (isDryRun()) {
       const payload = makeSampleNote({ memo: "Clipboard & slash normalize" });
-      const normalized = buildNoteLink("https://veilcash.xyz/claim/", payload);
+      const normalized = buildNoteLink("https://veilcash.pro/claim/", payload);
       expect(new URL(normalized).pathname).toBe("/claim");
       expect(new URL(normalized).search).toBe("");
       expect(parseNoteLink(normalized)).toEqual(payload);

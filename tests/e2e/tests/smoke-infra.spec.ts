@@ -143,8 +143,8 @@ test.describe("VeilCash E2E-M1 Infrastructure Smoke @smoke", () => {
       escrowId: "",
       memo: "Invoice #42",
     };
-    const voucherUrl = buildNoteLink("https://veilcash.xyz", voucher);
-    expect(voucherUrl).toContain("https://veilcash.xyz/claim#v=1&");
+    const voucherUrl = buildNoteLink("https://veilcash.pro", voucher);
+    expect(voucherUrl).toContain("https://veilcash.pro/claim#v=1&");
     expect(new URL(voucherUrl).search).toBe("");
     expect(parseNoteLink(voucherUrl)).toEqual(voucher);
 
@@ -161,16 +161,16 @@ test.describe("VeilCash E2E-M1 Infrastructure Smoke @smoke", () => {
       escrowId: SAMPLE_CONTRACT_2,
       memo: "Lebaran Kaget!",
     };
-    const dropUrl = buildNoteLink("https://veilcash.xyz/claim", drop);
+    const dropUrl = buildNoteLink("https://veilcash.pro/claim", drop);
     expect(parseNoteLink(dropUrl)).toEqual(drop);
 
-    const trailingSlashUrl = buildNoteLink("https://veilcash.xyz/claim/", voucher);
+    const trailingSlashUrl = buildNoteLink("https://veilcash.pro/claim/", voucher);
     expect(new URL(trailingSlashUrl).pathname).toBe("/claim");
     expect(parseNoteLink(trailingSlashUrl)).toEqual(voucher);
   });
 
   test("[SMOKE-LINK-02] @smoke rejects query secret leaks, BN254 overflows, and invalid modes", () => {
-    const baseUrl = "https://veilcash.xyz/claim";
+    const baseUrl = "https://veilcash.pro/claim";
     const secret = "11".repeat(32);
     const commitment = "22".repeat(32);
 
@@ -389,7 +389,7 @@ test.describe("VeilCash E2E-M1 Infrastructure Smoke @smoke", () => {
               rp: { name: "VeilCash", id: location.hostname },
               user: {
                 id: new Uint8Array(16).fill(3),
-                name: "smoke@veilcash.xyz",
+                name: "smoke@veilcash.pro",
                 displayName: "Smoke User",
               },
               pubKeyCredParams: [{ type: "public-key", alg: -7 }],

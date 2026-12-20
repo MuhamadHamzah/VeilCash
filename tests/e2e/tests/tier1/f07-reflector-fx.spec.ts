@@ -327,7 +327,7 @@ test.describe("F07: Reflector Oracle FX & Value-Lock", { tag: ["@tier1", "@f07"]
     const eurNote = makeCurrencyNote("EUR", "9.25");
 
     if (isDryRun()) {
-      const url = buildNoteLink("https://veilcash.xyz", eurNote);
+      const url = buildNoteLink("https://veilcash.pro", eurNote);
       expect(new URL(url).hash).toContain("cur=EUR");
       expect(new URL(url).hash).toContain("val=9.25");
       const parsed = parseNoteLink(url);

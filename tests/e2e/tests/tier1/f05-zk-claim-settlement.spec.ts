@@ -69,7 +69,7 @@ test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1
   }) => {
     const sample = makeSampleNote({ amountStroops: "15000000", localAmount: "15.00" });
     if (isDryRun()) {
-      const link = buildNoteLink("https://veilcash.xyz", sample);
+      const link = buildNoteLink("https://veilcash.pro", sample);
       const parsed = parseNoteLink(link);
       expect(parsed.secret).toBe(sample.secret);
       expect(parsed.commitment).toBe(sample.commitment);

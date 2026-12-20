@@ -146,7 +146,7 @@ test.describe(
                   rp: { name: "VeilCash", id: location.hostname },
                   user: {
                     id: new Uint8Array(16).fill(2),
-                    name: "cancel@veilcash.xyz",
+                    name: "cancel@veilcash.pro",
                     displayName: "Cancel User",
                   },
                   pubKeyCredParams: [{ type: "public-key", alg: -7 }],
@@ -226,7 +226,7 @@ test.describe(
               publicKey: {
                 challenge: new Uint8Array(32).fill(5),
                 rp: { name: "VeilCash", id: location.hostname },
-                user: { id: new Uint8Array(16).fill(6), name: "u@veilcash.xyz", displayName: "U" },
+                user: { id: new Uint8Array(16).fill(6), name: "u@veilcash.pro", displayName: "U" },
                 pubKeyCredParams: [{ type: "public-key", alg: -7 }],
                 timeout: 5000,
               },
@@ -248,7 +248,7 @@ test.describe(
               publicKey: {
                 challenge: new Uint8Array(32).fill(5),
                 rp: { name: "VeilCash", id: location.hostname },
-                user: { id: new Uint8Array(16).fill(6), name: "u@veilcash.xyz", displayName: "U" },
+                user: { id: new Uint8Array(16).fill(6), name: "u@veilcash.pro", displayName: "U" },
                 pubKeyCredParams: [{ type: "public-key", alg: -7 }],
                 timeout: 5000,
               },

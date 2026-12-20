@@ -97,7 +97,7 @@ test.describe(
   () => {
     test("[T2-F08] rejects release_funds on an unapproved milestone escrow", async ({ page }) => {
       const escrowIdHex = "ab".repeat(32);
-      const lockedLink = buildNoteLink("https://veilcash.xyz", {
+      const lockedLink = buildNoteLink("https://veilcash.pro", {
         version: 1,
         secret: "61".repeat(32),
         commitment: "62".repeat(32),

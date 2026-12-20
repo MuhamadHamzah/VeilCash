@@ -98,7 +98,7 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
   }) => {
     const minStroop = makeValidVoucher({ amountStroops: "1", localAmount: "0.0000001" });
     expect(validateNoteLink(minStroop).valid).toBe(true);
-    const minUrl = buildNoteLink("https://veilcash.xyz", minStroop);
+    const minUrl = buildNoteLink("https://veilcash.pro", minStroop);
     expect(parseNoteLink(minUrl).amountStroops).toBe("1");
 
     const sevenDecimals = makeValidVoucher({ amountStroops: "12345678", localAmount: "1.2345678" });
@@ -152,7 +152,7 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
     expect(BigInt(bn254Overflow) >= BN254_FR_MODULUS).toBe(true);
     expect(() =>
       buildNoteLink(
-        "https://veilcash.xyz",
+        "https://veilcash.pro",
         makeValidVoucher({ localAmount: "Infinity" }),
       ),
     ).toThrow(/Invalid NoteLinkPayload/i);
@@ -162,7 +162,7 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
     }
 
     // Verify parseNoteLink rejects integer overflow on i/n/v while preserving valid BigInt strings
-    const overflowIndexUrl = `https://veilcash.xyz/claim#v=1&s=${VALID_SECRET}&c=${VALID_COMMITMENT}&i=${Number.MAX_SAFE_INTEGER}0&a=10000000&n=1&m=voucher&cur=USD&val=1.00&esc=&memo=`;
+    const overflowIndexUrl = `https://veilcash.pro/claim#v=1&s=${VALID_SECRET}&c=${VALID_COMMITMENT}&i=${Number.MAX_SAFE_INTEGER}0&a=10000000&n=1&m=voucher&cur=USD&val=1.00&esc=&memo=`;
     expect(() => parseNoteLink(overflowIndexUrl)).toThrow(/overflow/i);
 
     // Explicitly verify amounts >= BN254_FR_MODULUS are out of circuit field bounds
@@ -254,8 +254,8 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
     expect(validateNoteLink(emptyMemo).valid).toBe(true);
     expect(validateNoteLink(maxMemo).valid).toBe(true);
     expect(validateNoteLink(emojiMemo).valid).toBe(true);
-    expect(parseNoteLink(buildNoteLink("https://veilcash.xyz", maxMemo)).memo).toHaveLength(280);
-    expect(parseNoteLink(buildNoteLink("https://veilcash.xyz", emojiMemo)).memo).toBe(
+    expect(parseNoteLink(buildNoteLink("https://veilcash.pro", maxMemo)).memo).toHaveLength(280);
+    expect(parseNoteLink(buildNoteLink("https://veilcash.pro", emojiMemo)).memo).toBe(
       "Gift 🎁 #1 & 100%",
     );
 

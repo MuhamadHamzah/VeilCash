@@ -2,7 +2,7 @@
   "name": "veilcash-workspace",
   "version": "0.1.0",
   "private": true,
-  "description": "VeilCash: Zero-Knowledge Digital Cash Links on Stellar/Soroban (veilcash.xyz)",
+  "description": "VeilCash: Zero-Knowledge Digital Cash Links on Stellar/Soroban (veilcash.pro)",
   "scripts": {
     "dev": "npm --prefix web run dev",
     "build": "npm --prefix web run build",

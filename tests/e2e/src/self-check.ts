@@ -43,12 +43,12 @@ async function runSelfCheck(): Promise<void> {
     memo: "self-check",
   };
   assert.equal(validateNoteLink(payload).valid, true, "NoteLinkPayload should be valid");
-  const link = buildNoteLink("https://veilcash.xyz", payload);
+  const link = buildNoteLink("https://veilcash.pro", payload);
   assert.ok(link.includes("#v=1&"), "buildNoteLink must emit canonical #v=1& fragment");
   const parsed = parseNoteLink(link);
   assert.deepEqual(parsed, payload);
 
-  const trailingSlashLink = buildNoteLink("https://veilcash.xyz/claim/", payload);
+  const trailingSlashLink = buildNoteLink("https://veilcash.pro/claim/", payload);
   assert.equal(new URL(trailingSlashLink).pathname, "/claim");
   assert.deepEqual(parseNoteLink(trailingSlashLink), payload);
 

@@ -50,14 +50,14 @@ test.describe(
       page,
     }) => {
       const malformedLinks = [
-        "https://veilcash.xyz/claim",
-        "https://veilcash.xyz/claim#",
-        "https://veilcash.xyz/claim#note=not-valid-base64!!!",
-        "https://veilcash.xyz/claim#note=eyJ2Ijox",
-        `https://veilcash.xyz/claim#note=${Buffer.from("{}").toString("base64url")}`,
-        "https://veilcash.xyz/claim#v=1&s=deadbeef",
-        `https://veilcash.xyz/claim#v=1&s=${VALID_SECRET}&a=10000000&n=1&m=voucher&cur=USD&val=1.00`,
-        `https://veilcash.xyz/claim#v=1&s=${VALID_SECRET}&c=${VALID_COMMITMENT}&i=0&n=1&m=voucher&cur=USD&val=1.00`,
+        "https://veilcash.pro/claim",
+        "https://veilcash.pro/claim#",
+        "https://veilcash.pro/claim#note=not-valid-base64!!!",
+        "https://veilcash.pro/claim#note=eyJ2Ijox",
+        `https://veilcash.pro/claim#note=${Buffer.from("{}").toString("base64url")}`,
+        "https://veilcash.pro/claim#v=1&s=deadbeef",
+        `https://veilcash.pro/claim#v=1&s=${VALID_SECRET}&a=10000000&n=1&m=voucher&cur=USD&val=1.00`,
+        `https://veilcash.pro/claim#v=1&s=${VALID_SECRET}&c=${VALID_COMMITMENT}&i=0&n=1&m=voucher&cur=USD&val=1.00`,
       ];
 
       for (const badUrl of malformedLinks) {
@@ -87,7 +87,7 @@ test.describe(
     test("[T2-F03] rejects secret leaked in ? query string parameters (?s=, ?secret=, ?v=1, ?note=)", async ({
       page,
     }) => {
-      const validHash = new URL(buildNoteLink("https://veilcash.xyz", makePayload())).hash;
+      const validHash = new URL(buildNoteLink("https://veilcash.pro", makePayload())).hash;
 
       for (const query of [
         `?s=${VALID_SECRET}`,
@@ -95,7 +95,7 @@ test.describe(
         `?v=1&s=${VALID_SECRET}`,
         "?note=eyJ2IjoxfQ",
       ]) {
-        expect(() => parseNoteLink(`https://veilcash.xyz/claim${query}${validHash}`)).toThrow(
+        expect(() => parseNoteLink(`https://veilcash.pro/claim${query}${validHash}`)).toThrow(
           /query string/i,
         );
       }
@@ -131,7 +131,7 @@ test.describe(
       const unsafeChars = `A&B=C?D#E + 100% 🎉`;
 
       for (const memo of [xssScript, xssImg, unsafeChars]) {
-        const built = buildNoteLink("https://veilcash.xyz", makePayload({ memo }));
+        const built = buildNoteLink("https://veilcash.pro", makePayload({ memo }));
         expect(new URL(built).search).toBe("");
         const parsed = parseNoteLink(built);
         expect(parsed.memo).toBe(memo);
@@ -170,7 +170,7 @@ test.describe(
     }) => {
       const payload = makePayload({ memo: "Compat #note check" });
       const b64Json = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
-      const fromJson = parseNoteLink(`https://veilcash.xyz/claim/#note=${b64Json}`);
+      const fromJson = parseNoteLink(`https://veilcash.pro/claim/#note=${b64Json}`);
       expect(fromJson).toEqual(payload);
 
       const rawParams = new URLSearchParams({
@@ -187,12 +187,12 @@ test.describe(
         memo: payload.memo,
       }).toString();
       const b64Params = Buffer.from(rawParams, "utf8").toString("base64url");
-      expect(parseNoteLink(`https://veilcash.xyz/claim#note=${b64Params}`)).toEqual(payload);
-      expect(parseNoteLink(`https://veilcash.xyz/claim#note=${encodeURIComponent(rawParams)}`)).toEqual(
+      expect(parseNoteLink(`https://veilcash.pro/claim#note=${b64Params}`)).toEqual(payload);
+      expect(parseNoteLink(`https://veilcash.pro/claim#note=${encodeURIComponent(rawParams)}`)).toEqual(
         payload,
       );
 
-      const trailingUrl = buildNoteLink("https://veilcash.xyz/claim/", payload);
+      const trailingUrl = buildNoteLink("https://veilcash.pro/claim/", payload);
       expect(new URL(trailingUrl).pathname).toBe("/claim");
 
       if (isDryRun()) {
@@ -215,7 +215,7 @@ test.describe(
         memo: "Q".repeat(280),
         escrowId: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
       });
-      const built = buildNoteLink("https://veilcash.xyz", maxPayload);
+      const built = buildNoteLink("https://veilcash.pro", maxPayload);
       expect(built.length).toBeLessThan(800);
       expect(parseNoteLink(built)).toEqual(maxPayload);
 

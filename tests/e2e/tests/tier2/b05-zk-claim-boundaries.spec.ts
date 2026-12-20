@@ -360,7 +360,7 @@ test.describe(
         .or(page.getByTestId("manual-note-input"))
         .first();
       if (await manualInput.isVisible()) {
-        await manualInput.fill("https://veilcash.xyz/claim#v=1&s=bad");
+        await manualInput.fill("https://veilcash.pro/claim#v=1&s=bad");
         const loadBtn = page
           .getByRole("button", { name: /load|parse|decode|open/i })
           .first();

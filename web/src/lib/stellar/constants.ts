@@ -53,5 +53,5 @@ export const CIRCUIT_WASM_PATH = "/circuits/veilcash_note.wasm";
 export const CIRCUIT_ZKEY_PATH = "/circuits/veilcash_note_final.zkey";
 export const CIRCUIT_VK_PATH = "/circuits/verification_key.json";
 
-export const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://veilcash.xyz";
+export const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://veilcash.pro";
 export const STELLAR_EXPERT_TESTNET_URL = "https://stellar.expert/explorer/testnet";
