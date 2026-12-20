@@ -546,7 +546,7 @@ export default function CreateNotePage() {
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[var(--vc-accent)]" strokeWidth={1.5} aria-hidden="true" />
             <p className="text-pretty">
               Only the Poseidon commitment is stored on Stellar Testnet. The bearer secret never
-              touches a server or query string — it lives exclusively after <code className="font-mono">#</code> in
+              touches a server or query string; it lives exclusively after <code className="font-mono">#</code> in
               the generated link and QR code.
             </p>
           </div>

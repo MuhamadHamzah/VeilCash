@@ -28,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://veilcash.xyz"),
-  title: "VeilCash — Zero-Knowledge Digital Cash Links on Stellar",
+  title: "VeilCash: Zero-Knowledge Digital Cash Links on Stellar",
   description:
     "Private, seedless USDC cash notes and multi-claim drops on Stellar Soroban with selective-disclosure compliance receipts.",
   icons: {
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     apple: "/veilcash-logo.png",
   },
   openGraph: {
-    title: "VeilCash — Zero-Knowledge Digital Cash Links on Stellar",
+    title: "VeilCash: Zero-Knowledge Digital Cash Links on Stellar",
     description:
       "Private, seedless USDC cash notes and multi-claim drops on Stellar Soroban with selective-disclosure compliance receipts.",
     images: [
@@ -99,7 +99,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p className="text-pretty">
-              VeilCash — BN254 Groth16 bearer USDC cash notes on Stellar Testnet.
+              VeilCash: BN254 Groth16 bearer USDC cash notes on Stellar Testnet.
             </p>
             <p className="inline-flex items-center gap-2 font-mono text-xs tabular-nums">
               <VeilCashLogo size={20} />

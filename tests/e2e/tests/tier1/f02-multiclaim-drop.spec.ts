@@ -35,7 +35,7 @@ function makeDropPayload(overrides: Partial<NoteLinkPayload> = {}): NoteLinkPayl
     currency: "IDR",
     localAmount: "32000",
     escrowId: "",
-    memo: "Eid Mubarak — 5 slots!",
+    memo: "Eid Mubarak - 5 slots!",
     ...overrides,
   };
 }
@@ -217,7 +217,7 @@ test.describe("F02: Multi-Claim DANA Kaget Drop Creation", { tag: ["@tier1", "@f
     page,
   }) => {
     if (isDryRun()) {
-      const memo = "Eid Mubarak — 4 slots 🎉!";
+      const memo = "Eid Mubarak - 4 slots 🎉!";
       const payload = makeDropPayload({ totalClaims: 4, memo });
       const url = buildNoteLink("https://veilcash.xyz", payload);
       const parsed = parseNoteLink(url);

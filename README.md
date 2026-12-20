@@ -12,10 +12,10 @@ Built for the **Build Your Bridge: Hackathon** (`Build your Bridge` track).
 Standard USDC transfers on Stellar are public forever: once you pay a freelancer, merchant, or friend \$20 USDC, anyone can open StellarExpert, click your address, and inspect your full balance, salary history, and every counterparty you have ever paid. Meanwhile, non-crypto receivers still hit onboarding friction with seed phrases and browser extensions.
 
 ### The Solution
-**VeilCash** brings the privacy and simplicity of physical cash — with the speed and global reach of Stellar — through **two everyday flows**:
+**VeilCash** brings the privacy and simplicity of physical cash, with the speed and global reach of Stellar, through **two everyday flows**:
 
 1. **Create Cash Note (Send):** Deposit USDC into the `veilcash_vault` Soroban smart contract in **1-on-1 private voucher** mode or **multi-claim drop** mode (like DANA Kaget, up to 100 slots). VeilCash mints a cryptographic **digital bearer banknote card** with a shareable claim link and scannable QR code (WhatsApp, Telegram, or offline print). The spending secret stays strictly in the URL `#` fragment and never leaves the browser.
-2. **Claim Cash Note (Receive):** Open the link or scan the QR code, sign in seedlessly via **Cavos** (with **Passkey Kit** WebAuthn smart-wallet fallback), generate a **BN254 Groth16 zero-knowledge proof** + **nullifier** directly in the browser, and settle USDC on Stellar Testnet via an unlinked relayer — **with zero sender-to-receiver link on StellarExpert**. Every settlement issues a verifiable **Selective Disclosure Compliance Receipt** JSON certificate so provenance can be proven on demand to auditors or tax authorities without exposing privacy to the public.
+2. **Claim Cash Note (Receive):** Open the link or scan the QR code, sign in seedlessly via **Cavos** (with **Passkey Kit** WebAuthn smart-wallet fallback), generate a **BN254 Groth16 zero-knowledge proof** + **nullifier** directly in the browser, and settle USDC on Stellar Testnet via an unlinked relayer, **with zero sender-to-receiver link on StellarExpert**. Every settlement issues a verifiable **Selective Disclosure Compliance Receipt** JSON certificate so provenance can be proven on demand to auditors or tax authorities without exposing privacy to the public.
 
 ---
 
@@ -38,17 +38,17 @@ flowchart LR
 - **Curve & Proving System:** BN254 Groth16 (`circom 2.2.3`, `snarkjs 0.8.1`), verified natively on Soroban 30.1.0 using `env.crypto().bn254()` pairing checks.
 - **Constraints:** 4,569 R1CS constraints (`k=13` PSE Hermez powers of tau).
 - **Commitment:** `Poseidon(5)([secret, amountPerClaim, totalClaims, modeTag, escrowTag])`.
-- **Nullifier:** `Poseidon(2)([secret, claimIndex])` — prevents double-claiming per slot while preserving unlinkability across deposits and claims.
-- **Selective Disclosure Viewing Tag:** `Poseidon(2)([secret, 999])` — recorded on the compliance receipt so the bearer can prove provenance to an auditor on demand.
+- **Nullifier:** `Poseidon(2)([secret, claimIndex])`: prevents double-claiming per slot while preserving unlinkability across deposits and claims.
+- **Selective Disclosure Viewing Tag:** `Poseidon(2)([secret, 999])`: recorded on the compliance receipt so the bearer can prove provenance to an auditor on demand.
 - **Public Signals (7, canonical order):**
   1. `root` (depth-16 Poseidon Merkle root, verified against a 64-root ring buffer)
   2. `nullifierHash`
-  3. `recipientHash` (`sha256(recipientAddress)` masked to 248 bits — prevents front-running without requiring `recipient.require_auth()`)
+  3. `recipientHash` (`sha256(recipientAddress)` masked to 248 bits; prevents front-running without requiring `recipient.require_auth()`)
   4. `amountPerClaim` (positive 64-bit stroops)
   5. `totalClaims` (`1` for voucher, `2..100` for multi-claim drop)
   6. `modeTag` (`0` voucher, `1` drop)
   7. `escrowTag` (`0` or `sha256_248(escrowId)`)
-- **Privacy Guarantee:** `ClaimEvent` emits only `{ nullifier_hash, recipient, amount_per_claim, mode, escrow_tag }` — never the sender address, commitment, or leaf index.
+- **Privacy Guarantee:** `ClaimEvent` emits only `{ nullifier_hash, recipient, amount_per_claim, mode, escrow_tag }`, never the sender address, commitment, or leaf index.
 
 ---
 
@@ -155,14 +155,14 @@ npx playwright test tests/tier1/f09-cloudflare-static.spec.ts tests/tier1/f06-co
 
 VeilCash is built exclusively as a static Next.js export (`output: 'export'`, `images: { unoptimized: true }`, zero Vercel dependencies or configs) configured in [`wrangler.toml`](wrangler.toml) with `pages_build_output_dir = "web/out"`.
 
-### Option A — Deploy via Wrangler CLI
+### Option A: Deploy via Wrangler CLI
 ```bash
 npm run build
 npx wrangler login
 npm run pages:deploy
 ```
 
-### Option B — Deploy via Cloudflare Pages Git Integration
+### Option B: Deploy via Cloudflare Pages Git Integration
 1. Connect this GitHub repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
 2. Set:
    - **Build command:** `npm --prefix web install && npm --prefix web run build`

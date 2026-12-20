@@ -167,7 +167,7 @@ export default function VerifyReceiptPage() {
             type="text"
             value={disclosedSecret}
             onChange={(e) => setDisclosedSecret(e.target.value)}
-            placeholder="Optional — proves ownership of viewingTag, nullifierHash, and commitment"
+            placeholder="Optional: proves ownership of viewingTag, nullifierHash, and commitment"
             className="mt-1.5 min-h-11 w-full rounded-lg border border-[var(--vc-border-strong)] bg-[var(--vc-bg-page)] px-3 font-mono text-xs text-[var(--vc-text-primary)]"
           />
         </div>

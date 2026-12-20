@@ -243,7 +243,7 @@ export function BanknoteCard({
           {claimLink ? (
             <div className="mt-4 hidden border-t border-dashed border-[var(--vc-border-strong)] pt-3 print:block">
               <p className="text-[10px] font-medium text-[#111111]">
-                Claim URL (treat like physical cash — anyone with this link can claim):
+                Claim URL (treat like physical cash: anyone with this link can claim):
               </p>
               <p className="mt-1 break-all font-mono text-[9px] text-[#111111]">{claimLink}</p>
             </div>

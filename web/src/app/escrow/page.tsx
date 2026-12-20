@@ -399,7 +399,7 @@ export default function EscrowPage() {
                 <div className="flex justify-between gap-2">
                   <dt className="text-[var(--vc-text-muted)]">Title</dt>
                   <dd className="text-right font-medium text-[var(--vc-text-primary)]">
-                    {String(escrowState.milestone_title ?? escrowState.title ?? "—")}
+                    {String(escrowState.milestone_title ?? escrowState.title ?? "-")}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -407,7 +407,7 @@ export default function EscrowPage() {
                   <dd className="font-mono tabular-nums text-[var(--vc-text-primary)]">
                     {escrowState.amount !== undefined
                       ? `${stroopsToUsdc(BigInt(String(escrowState.amount)), 2)} USDC`
-                      : "—"}
+                      : "-"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">

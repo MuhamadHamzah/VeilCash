@@ -63,7 +63,7 @@ export default function HomePage() {
               currency="EUR"
               localAmount="23.15"
               commitmentHex="0x4a9f2d8c7b1e3059a8d4f2c6b0e19738c812"
-              memo="Freelance design delivery — verifiable private note"
+              memo="Freelance design delivery, verifiable private note"
               isPreview
             />
           </div>
@@ -193,7 +193,7 @@ export default function HomePage() {
                   <ExternalLink className="size-3" strokeWidth={1.5} aria-hidden="true" />
                 </a>
               ) : (
-                <p className="mt-1 font-mono text-[var(--vc-text-primary)]">—</p>
+                <p className="mt-1 font-mono text-[var(--vc-text-primary)]">-</p>
               )}
             </div>
 
@@ -210,7 +210,7 @@ export default function HomePage() {
                   <ExternalLink className="size-3" strokeWidth={1.5} aria-hidden="true" />
                 </a>
               ) : (
-                <p className="mt-1 font-mono text-[var(--vc-text-primary)]">—</p>
+                <p className="mt-1 font-mono text-[var(--vc-text-primary)]">-</p>
               )}
             </div>
           </div>
