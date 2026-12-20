@@ -5,6 +5,7 @@ import { AlertCircle, CheckCircle2, ExternalLink, ShieldCheck } from "lucide-rea
 import { BanknoteCard } from "../../components/BanknoteCard";
 import { ComplianceReceiptCard } from "../../components/ComplianceReceiptCard";
 import { WalletBar, type ConnectedWallet } from "../../components/WalletBar";
+import { BlurFade, GoldSpotlightCard } from "../../components/ui/motion-primitives";
 import {
   claimCashNote,
   inspectNote,
@@ -154,22 +155,25 @@ export default function ClaimNotePage() {
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="max-w-2xl">
-        <h1
-          className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
-          style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-        >
-          Claim cash note
-        </h1>
-        <p className="mt-2 text-pretty text-sm text-[var(--vc-text-secondary)]">
-          Open a VeilCash link or paste its URL fragment below. Your browser builds a BN254 Groth16
-          proof and submits it through an unlinked relayer so sender and receiver stay disconnected
-          on StellarExpert.
-        </p>
-      </div>
+      <BlurFade>
+        <div className="max-w-2xl">
+          <h1
+            className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
+            style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+          >
+            <span className="vc-metallic-text">Claim cash note</span>
+          </h1>
+          <p className="mt-2 text-pretty text-sm text-[var(--vc-text-secondary)]">
+            Open a VeilCash link or paste its URL fragment below. Your browser builds a BN254
+            Groth16 proof and submits it through an unlinked relayer so sender and receiver stay
+            disconnected on StellarExpert.
+          </p>
+        </div>
+      </BlurFade>
 
       <div className="mt-8 space-y-6">
-        <div className="rounded-2xl border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] p-5 sm:p-6">
+        <BlurFade delay={0.08}>
+        <GoldSpotlightCard className="rounded-2xl p-5 sm:p-6">
           <label
             htmlFor="vc-manual-note-input"
             className="block text-xs font-medium text-[var(--vc-text-secondary)]"
@@ -261,7 +265,8 @@ export default function ClaimNotePage() {
               ) : null}
             </div>
           ) : null}
-        </div>
+        </GoldSpotlightCard>
+        </BlurFade>
 
         <WalletBar
           wallet={wallet}

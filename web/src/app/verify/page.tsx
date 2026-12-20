@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, ExternalLink, ShieldCheck } from "lucide-react";
 import {
+  BlurFade,
+  GoldBorderBeam,
+  GoldSpotlightCard,
+} from "../../components/ui/motion-primitives";
+import {
   normalizeExternalReceipt,
   verifyReceiptOffline,
   verifyReceiptOnChain,
@@ -115,20 +120,24 @@ export default function VerifyReceiptPage() {
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="max-w-2xl">
-        <h1
-          className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
-          style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-        >
-          Verify compliance receipt
-        </h1>
-        <p className="mt-2 text-pretty text-sm text-[var(--vc-text-secondary)]">
-          Validate a VeilCash selective-disclosure JSON receipt offline or against the deployed
-          Stellar Testnet Soroban vault. Sender addresses are strictly rejected if present.
-        </p>
-      </div>
+      <BlurFade>
+        <div className="max-w-2xl">
+          <h1
+            className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
+            style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+          >
+            <span className="vc-metallic-text">Verify compliance receipt</span>
+          </h1>
+          <p className="mt-2 text-pretty text-sm text-[var(--vc-text-secondary)]">
+            Validate a VeilCash selective-disclosure JSON receipt offline or against the deployed
+            Stellar Testnet Soroban vault. Sender addresses are strictly rejected if present.
+          </p>
+        </div>
+      </BlurFade>
 
-      <div className="mt-8 space-y-6 rounded-2xl border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] p-5 sm:p-6">
+      <BlurFade delay={0.08}>
+      <GoldSpotlightCard className="mt-8 rounded-2xl p-5 sm:p-6">
+      <div className="space-y-6">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
@@ -204,12 +213,13 @@ export default function VerifyReceiptPage() {
         {offlineResult ? (
           <div
             aria-live="polite"
-            className={`space-y-3 rounded-xl border p-4 ${
+            className={`relative overflow-hidden space-y-3 rounded-xl border p-4 ${
               isOverallValid
                 ? "border-[var(--vc-positive)]/30 bg-[var(--vc-accent-wash)]"
                 : "border-[var(--vc-negative)]/30 bg-[var(--vc-negative)]/5"
             }`}
           >
+            {isOverallValid ? <GoldBorderBeam duration={9} /> : null}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 text-sm font-medium ${
@@ -271,6 +281,8 @@ export default function VerifyReceiptPage() {
           </div>
         ) : null}
       </div>
+      </GoldSpotlightCard>
+      </BlurFade>
     </section>
   );
 }

@@ -17,6 +17,7 @@
     "buffer": "^6.0.3",
     "circomlibjs": "0.2.0",
     "clsx": "^2.1.1",
+    "framer-motion": "^15.0.3",
     "lucide-react": "^0.511.0",
     "next": "^16.1.0",
     "passkey-kit": "0.20.1",

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, ExternalLink, Search, ShieldCheck } from "lucide-react";
 import { WalletBar, type ConnectedWallet } from "../../components/WalletBar";
+import { BlurFade, GoldSpotlightCard } from "../../components/ui/motion-primitives";
 import { TESTNET_DEPLOYMENT } from "../../lib/deployments";
 import { VeilCashEscrowClient } from "../../lib/escrow/trustless-work";
 import { stroopsToUsdc, usdcToStroops } from "../../lib/notes";
@@ -136,25 +137,27 @@ export default function EscrowPage() {
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1
-            className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
-            style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-          >
-            Escrow milestones
-          </h1>
-          <p className="mt-2 text-pretty text-sm text-[var(--vc-text-secondary)]">
-            Manage single-release milestone escrows bound to conditional VeilCash bearer notes.
-            {TRUSTLESS_WORK_API_KEY
-              ? " Connected to the Trustless Work Dev API."
-              : " Using the direct veilcash_escrow Soroban contract on Stellar Testnet."}
-          </p>
+      <BlurFade>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <h1
+              className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
+              style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+            >
+              <span className="vc-metallic-text">Escrow milestones</span>
+            </h1>
+            <p className="mt-2 text-pretty text-sm text-[var(--vc-text-secondary)]">
+              Manage single-release milestone escrows bound to conditional VeilCash bearer notes.
+              {TRUSTLESS_WORK_API_KEY
+                ? " Connected to the Trustless Work Dev API."
+                : " Using the direct veilcash_escrow Soroban contract on Stellar Testnet."}
+            </p>
+          </div>
+          <span className="rounded-full border border-[var(--vc-border-strong)] bg-[var(--vc-accent-wash)] px-3 py-1 font-mono text-xs text-[var(--vc-accent-ink)]">
+            Mode: {mode}
+          </span>
         </div>
-        <span className="rounded bg-[var(--vc-accent-wash)] px-2.5 py-1 font-mono text-xs text-[var(--vc-accent-ink)]">
-          Mode: {mode}
-        </span>
-      </div>
+      </BlurFade>
 
       <div className="mt-8 space-y-6">
         <WalletBar
@@ -173,7 +176,8 @@ export default function EscrowPage() {
         />
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-4 rounded-2xl border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] p-5 sm:p-6 lg:col-span-7">
+          <BlurFade delay={0.06} className="lg:col-span-7">
+          <GoldSpotlightCard className="h-full space-y-4 rounded-2xl p-5 sm:p-6">
             <h2 className="text-base font-medium text-[var(--vc-text-primary)]">
               Initialize & manage milestone escrow
             </h2>
@@ -352,9 +356,11 @@ export default function EscrowPage() {
                 <ExternalLink className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
               </a>
             ) : null}
-          </div>
+          </GoldSpotlightCard>
+          </BlurFade>
 
-          <div className="space-y-4 rounded-2xl border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] p-5 sm:p-6 lg:col-span-5">
+          <BlurFade delay={0.14} className="lg:col-span-5">
+          <GoldSpotlightCard className="h-full space-y-4 rounded-2xl p-5 sm:p-6">
             <h2 className="text-base font-medium text-[var(--vc-text-primary)]">
               On-chain escrow inspector
             </h2>
@@ -443,7 +449,8 @@ export default function EscrowPage() {
                 </a>
               </div>
             ) : null}
-          </div>
+          </GoldSpotlightCard>
+          </BlurFade>
         </div>
       </div>
     </section>

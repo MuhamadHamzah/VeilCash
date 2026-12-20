@@ -153,6 +153,57 @@
   transform: scale(0.985);
 }
 
+@keyframes vc-beam-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes vc-beam-dash {
+  0% {
+    stroke-dashoffset: 1200;
+    opacity: 0.04;
+  }
+  35% {
+    opacity: 0.22;
+  }
+  70% {
+    opacity: 0.14;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.04;
+  }
+}
+
+@keyframes vc-shimmer-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.vc-beam-spinner {
+  animation: vc-beam-spin var(--vc-beam-duration, 8s) linear infinite;
+}
+
+.vc-beam-path {
+  stroke-dasharray: 280 920;
+  animation: vc-beam-dash var(--vc-beam-speed, 9s) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.vc-pulse-ring {
+  animation: vc-shimmer-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -181,6 +232,7 @@
     box-shadow: none !important;
     background: #ffffff !important;
     color: #111111 !important;
+    transform: none !important;
   }
 
   [data-print-note="true"] * {

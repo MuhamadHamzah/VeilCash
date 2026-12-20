@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, Copy, Download, ExternalLink, Printer, ShieldCheck } from "lucide-react";
 import type { ComplianceReceipt } from "../lib/compliance/receipt";
 import { STELLAR_EXPERT_TESTNET_URL } from "../lib/stellar/constants";
+import { GoldBorderBeam } from "./ui/motion-primitives";
 
 export interface ComplianceReceiptCardProps {
   receipt: ComplianceReceipt;
@@ -45,8 +46,9 @@ export function ComplianceReceiptCard({ receipt }: ComplianceReceiptCardProps) {
     <article
       data-testid="compliance-receipt-card"
       data-print-note="true"
-      className="space-y-4 rounded-2xl border border-[var(--vc-border-strong)] bg-[var(--vc-bg-surface)] p-5 sm:p-6"
+      className="relative overflow-hidden space-y-4 rounded-2xl border border-[var(--vc-border-strong)] bg-[var(--vc-bg-surface)] p-5 sm:p-6"
     >
+      <GoldBorderBeam duration={10} />
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--vc-border-hairline)] pb-4">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded bg-[var(--vc-accent-wash)] px-2.5 py-1 text-xs font-medium text-[var(--vc-accent-ink)]">

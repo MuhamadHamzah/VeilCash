@@ -15,6 +15,11 @@ import { STELLAR_EXPERT_TESTNET_URL } from "../lib/stellar/constants";
 import type { NoteMode, SupportedCurrency } from "../lib/zk/note-link";
 import { stroopsToUsdc } from "../lib/notes";
 import { VeilCashLogo } from "./VeilCashLogo";
+import {
+  EncryptedHash,
+  GoldBorderBeam,
+  TiltBanknoteWrapper,
+} from "./ui/motion-primitives";
 
 export interface BanknoteCardProps {
   amountStroops: bigint;
@@ -117,12 +122,14 @@ export function BanknoteCard({
 
   return (
     <div className="space-y-4">
-      <article
-        data-testid="banknote-card"
-        data-print-note="true"
-        className="relative overflow-hidden rounded-2xl border border-[var(--vc-border-strong)] bg-[#0e0d0b] p-5 sm:p-6"
-      >
-        {/* Engraved gold guilloché pattern */}
+      <TiltBanknoteWrapper>
+        <article
+          data-testid="banknote-card"
+          data-print-note="true"
+          className="relative overflow-hidden rounded-2xl border border-[var(--vc-border-strong)] bg-[#0e0d0b] p-5 sm:p-6"
+        >
+          <GoldBorderBeam duration={8} />
+          {/* Engraved gold guilloché pattern */}
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full text-[#e6c277]"
@@ -186,7 +193,7 @@ export function BanknoteCard({
               <div>
                 <p className="text-[var(--vc-text-muted)]">Commitment fingerprint</p>
                 <p className="mt-0.5 truncate font-mono text-[var(--vc-text-primary)]">
-                  {shortCommit}
+                  <EncryptedHash text={shortCommit} />
                 </p>
               </div>
               <div>
@@ -250,6 +257,7 @@ export function BanknoteCard({
           ) : null}
         </div>
       </article>
+      </TiltBanknoteWrapper>
 
       {claimLink ? (
         <div

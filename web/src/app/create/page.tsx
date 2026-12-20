@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, LockKeyhole, RefreshCw, ShieldCheck } from "lucide-react";
 import { BanknoteCard } from "../../components/BanknoteCard";
 import { WalletBar, type ConnectedWallet } from "../../components/WalletBar";
+import { BlurFade } from "../../components/ui/motion-primitives";
 import {
   createCashNote,
   stroopsToUsdc,
@@ -180,18 +182,20 @@ export default function CreateNotePage() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="max-w-2xl">
-        <h1
-          className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
-          style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-        >
-          Create cash note
-        </h1>
-        <p className="mt-2 text-pretty text-sm text-[var(--vc-text-secondary)]">
-          Deposit USDC into the Soroban BN254 Groth16 vault to mint a 1-on-1 private voucher or a
-          multi-claim drop link. The spending secret stays strictly in the URL fragment.
-        </p>
-      </div>
+      <BlurFade>
+        <div className="max-w-2xl">
+          <h1
+            className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
+            style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+          >
+            <span className="vc-metallic-text">Create cash note</span>
+          </h1>
+          <p className="mt-2 text-pretty text-sm text-[var(--vc-text-secondary)]">
+            Deposit USDC into the Soroban BN254 Groth16 vault to mint a 1-on-1 private voucher or a
+            multi-claim drop link. The spending secret stays strictly in the URL fragment.
+          </p>
+        </div>
+      </BlurFade>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-6" noValidate>
@@ -210,32 +214,48 @@ export default function CreateNotePage() {
               <legend className="text-xs font-medium text-[var(--vc-text-secondary)]">
                 Note distribution mode
               </legend>
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-raised)] p-1">
                 <button
                   type="button"
                   data-testid="mode-voucher"
                   aria-pressed={mode === 0}
                   onClick={() => setMode(0)}
-                  className={`min-h-11 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ${
+                  className={`relative min-h-11 rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
                     mode === 0
-                      ? "border-[var(--vc-accent)] bg-[var(--vc-accent-wash)] text-[var(--vc-accent-ink)]"
-                      : "border-[var(--vc-border-hairline)] bg-[var(--vc-bg-raised)] text-[var(--vc-text-secondary)] hover:text-[var(--vc-text-primary)]"
+                      ? "text-[var(--vc-accent-ink)]"
+                      : "text-[var(--vc-text-secondary)] hover:text-[var(--vc-text-primary)]"
                   }`}
                 >
-                  1-on-1 voucher
+                  {mode === 0 ? (
+                    <motion.span
+                      layoutId="vc-create-mode"
+                      aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-lg border border-[var(--vc-border-strong)] bg-[var(--vc-accent-wash)]"
+                    />
+                  ) : null}
+                  <span className="relative z-10">1-on-1 voucher</span>
                 </button>
                 <button
                   type="button"
                   data-testid="mode-drop"
                   aria-pressed={mode === 1}
                   onClick={() => setMode(1)}
-                  className={`min-h-11 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ${
+                  className={`relative min-h-11 rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
                     mode === 1
-                      ? "border-[var(--vc-accent)] bg-[var(--vc-accent-wash)] text-[var(--vc-accent-ink)]"
-                      : "border-[var(--vc-border-hairline)] bg-[var(--vc-bg-raised)] text-[var(--vc-text-secondary)] hover:text-[var(--vc-text-primary)]"
+                      ? "text-[var(--vc-accent-ink)]"
+                      : "text-[var(--vc-text-secondary)] hover:text-[var(--vc-text-primary)]"
                   }`}
                 >
-                  Multi-claim drop
+                  {mode === 1 ? (
+                    <motion.span
+                      layoutId="vc-create-mode"
+                      aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-lg border border-[var(--vc-border-strong)] bg-[var(--vc-accent-wash)]"
+                    />
+                  ) : null}
+                  <span className="relative z-10">Multi-claim drop</span>
                 </button>
               </div>
             </fieldset>
