@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Next.js & Cloudflare Pages
+.next/
+out/
+.open-next/
+.wrangler/
+
+# Environment
+.env*
+!.env.example
+
+# Rust / Soroban
+contracts/target/
+target/
+**/*.rs.bk
+
+# Circom / ZK intermediate setup artifacts
+circuits/ptau/*.ptau
+circuits/build/*_0000.zkey
+circuits/build/*_0001.zkey
+
+# Tests & Reports
+test-results/
+playwright-report/
+blob-report/
+
+# Logs & OS
+npm-debug.log*
+.DS_Store
+Thumbs.db

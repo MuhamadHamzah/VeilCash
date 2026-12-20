@@ -1,0 +1,41 @@
+{
+  "name": "veilcash-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@cavos/kit": "0.7.1",
+    "@noble/hashes": "^1.7.1",
+    "@stellar/stellar-sdk": "^16.4.1",
+    "@trustless-work/escrow": "3.0.5",
+    "buffer": "^6.0.3",
+    "circomlibjs": "0.2.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.511.0",
+    "next": "^16.1.0",
+    "passkey-kit": "0.20.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "snarkjs": "0.8.1",
+    "tailwind-merge": "^3.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.15.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.26.0",
+    "eslint-config-next": "^16.1.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}

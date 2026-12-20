@@ -1,0 +1,17 @@
+{
+  "name": "veilcash-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VeilCash — Zero-Knowledge Digital Cash Links on Stellar/Soroban (veilcash.xyz)",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "typecheck": "npm --prefix web run typecheck",
+    "lint": "npm --prefix web run lint",
+    "test:unit": "npm --prefix web run test:unit",
+    "pages:deploy": "wrangler pages deploy web/out --project-name veilcash"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

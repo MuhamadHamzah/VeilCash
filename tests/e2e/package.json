@@ -1,0 +1,27 @@
+{
+  "name": "veilcash-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Opaque-box E2E test harness for VeilCash (veilcash.xyz)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:dry": "node run-e2e.mjs --dry-run",
+    "test:tier1": "node run-e2e.mjs --tier 1",
+    "test:tier2": "node run-e2e.mjs --tier 2",
+    "test:tier3": "node run-e2e.mjs --tier 3",
+    "test:tier4": "node run-e2e.mjs --tier 4",
+    "test:all": "node run-e2e.mjs --tier all"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.19.5",
+    "@types/pngjs": "^6.0.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

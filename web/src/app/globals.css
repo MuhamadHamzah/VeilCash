@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --vc-bg-page: #f7f4ee;
+  --vc-bg-surface: #fdfbf7;
+  --vc-bg-raised: #efe9df;
+  --vc-border-hairline: rgba(31, 27, 22, 0.09);
+  --vc-border-strong: rgba(31, 27, 22, 0.18);
+  --vc-text-primary: #1f1b16;
+  --vc-text-secondary: #5e554a;
+  --vc-text-muted: #72695e;
+  --vc-accent: #0b6e4f;
+  --vc-accent-hover: #08583f;
+  --vc-accent-ink: #095b41;
+  --vc-accent-wash: rgba(11, 110, 79, 0.08);
+  --vc-positive: #15803d;
+  --vc-negative: #b91c1c;
+  --vc-warning: #a16207;
+  --vc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--vc-bg-page);
+    color: var(--vc-text-primary);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--vc-bg-page);
+    color: var(--vc-text-primary);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--vc-accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  [data-print-hide="true"] {
+    display: none !important;
+  }
+
+  [data-print-note="true"] {
+    break-inside: avoid;
+    border: 1px solid #111111 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+}

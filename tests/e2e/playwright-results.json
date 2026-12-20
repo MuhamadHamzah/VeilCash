@@ -1,0 +1,1432 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\DATA\\VeilCash\\tests\\e2e\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--list",
+      "--grep",
+      "@tier1"
+    ],
+    "configFile": "C:\\DATA\\VeilCash\\tests\\e2e\\playwright.config.ts",
+    "rootDir": "C:/DATA/VeilCash/tests/e2e/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "C:\\DATA\\VeilCash\\tests\\e2e\\src\\global-setup.ts",
+    "globalTeardown": "C:\\DATA\\VeilCash\\tests\\e2e\\src\\global-teardown.ts",
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/DATA/VeilCash/tests/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "",
+        "name": "",
+        "testDir": "C:/DATA/VeilCash/tests/e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\DATA\\VeilCash\\tests\\e2e\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "",
+        "testDir": "C:\\DATA\\VeilCash\\tests\\e2e\\tests",
+        "snapshotDir": "C:\\DATA\\VeilCash\\tests\\e2e\\tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "browserName": "chromium",
+          "headless": true,
+          "launchOptions": {
+            "executablePath": "C:\\Users\\kotab\\AppData\\Local\\ms-playwright\\chromium-1255\\chrome-win64\\chrome.exe"
+          },
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "open": "never",
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "tier1\\f01-voucher-create.spec.ts",
+      "file": "tier1/f01-voucher-create.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F01: 1-on-1 Private Cash Note Creation",
+          "file": "tier1/f01-voucher-create.spec.ts",
+          "line": 77,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F01] renders 1-on-1 private voucher creation controls on /create",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f01"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "0787755c824a7447c098-fbb4dc337f1d56653071",
+              "file": "tier1/f01-voucher-create.spec.ts",
+              "line": 78,
+              "column": 3
+            },
+            {
+              "title": "[T1-F01] converts USDC decimal amounts to 7-decimal Stellar stroops for voucher notes",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f01"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "0787755c824a7447c098-68d265248162b4d03cca",
+              "file": "tier1/f01-voucher-create.spec.ts",
+              "line": 120,
+              "column": 3
+            },
+            {
+              "title": "[T1-F01] generates #v=1&... or #note= claim URL keeping secret in fragment only",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f01"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "0787755c824a7447c098-e08736afbfddf55f75d7",
+              "file": "tier1/f01-voucher-create.spec.ts",
+              "line": 171,
+              "column": 3
+            },
+            {
+              "title": "[T1-F01] produces distinct secret and BN254-bounded commitment hex for consecutive vouchers",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f01"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "0787755c824a7447c098-b7f822ae6dc59c0b3a8c",
+              "file": "tier1/f01-voucher-create.spec.ts",
+              "line": 241,
+              "column": 3
+            },
+            {
+              "title": "[T1-F01] executes real voucher deposit to veilcash_vault when Testnet vault is deployed",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f01"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "0787755c824a7447c098-479fd486c4c4f59c646d",
+              "file": "tier1/f01-voucher-create.spec.ts",
+              "line": 310,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tier1\\f02-multiclaim-drop.spec.ts",
+      "file": "tier1/f02-multiclaim-drop.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F02: Multi-Claim DANA Kaget Drop Creation",
+          "file": "tier1/f02-multiclaim-drop.spec.ts",
+          "line": 59,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F02] enables multi-claim DANA Kaget drop mode with slot count selector",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f02"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3901d4949ad09ab805b-0fff7aa85660352b5130",
+              "file": "tier1/f02-multiclaim-drop.spec.ts",
+              "line": 60,
+              "column": 3
+            },
+            {
+              "title": "[T1-F02] calculates per-claim and total pool USDC amounts accurately for N-slot drops",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f02"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3901d4949ad09ab805b-a4d6d8072a16566c1553",
+              "file": "tier1/f02-multiclaim-drop.spec.ts",
+              "line": 91,
+              "column": 3
+            },
+            {
+              "title": "[T1-F02] encodes drop mode (m=drop) and totalClaims (n=N) in shareable claim fragment",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f02"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3901d4949ad09ab805b-5084b4baa6bf4cc6c9bd",
+              "file": "tier1/f02-multiclaim-drop.spec.ts",
+              "line": 138,
+              "column": 3
+            },
+            {
+              "title": "[T1-F02] supports custom celebratory memo and slot-allocation preview for drops",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f02"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3901d4949ad09ab805b-5f471070c5aa0c831448",
+              "file": "tier1/f02-multiclaim-drop.spec.ts",
+              "line": 216,
+              "column": 3
+            },
+            {
+              "title": "[T1-F02] deposits multi-claim drop pool into deployed veilcash_vault on Testnet",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f02"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a3901d4949ad09ab805b-c6ebb2f25979074fe1fe",
+              "file": "tier1/f02-multiclaim-drop.spec.ts",
+              "line": 253,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tier1\\f03-banknote-qr-print.spec.ts",
+      "file": "tier1/f03-banknote-qr-print.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F03: Interactive Banknote Card, QR, Share & Print",
+          "file": "tier1/f03-banknote-qr-print.spec.ts",
+          "line": 50,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F03] renders interactive banknote card displaying denomination, mode, currency, and memo",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f03"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9afdd747d3c69a83443-c3b3785ba6d22aa3e912",
+              "file": "tier1/f03-banknote-qr-print.spec.ts",
+              "line": 51,
+              "column": 3
+            },
+            {
+              "title": "[T1-F03] renders scannable QR code whose decoded payload equals the generated # claim link",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f03"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9afdd747d3c69a83443-246926a1e07335933d35",
+              "file": "tier1/f03-banknote-qr-print.spec.ts",
+              "line": 113,
+              "column": 3
+            },
+            {
+              "title": "[T1-F03] exposes WhatsApp and Telegram share links with URL-encoded claim URL",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f03"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9afdd747d3c69a83443-43bc629f10d352e55880",
+              "file": "tier1/f03-banknote-qr-print.spec.ts",
+              "line": 193,
+              "column": 3
+            },
+            {
+              "title": "[T1-F03] provides one-click copy-link button that copies valid # claim URL",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f03"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9afdd747d3c69a83443-4786d111f8f9e96f0b6e",
+              "file": "tier1/f03-banknote-qr-print.spec.ts",
+              "line": 249,
+              "column": 3
+            },
+            {
+              "title": "[T1-F03] renders clean @media print layout preserving banknote card & QR for offline print",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f03",
+                "media"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f9afdd747d3c69a83443-b89554569bfd2b0fc94e",
+              "file": "tier1/f03-banknote-qr-print.spec.ts",
+              "line": 294,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tier1\\f04-seedless-onboarding.spec.ts",
+      "file": "tier1/f04-seedless-onboarding.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F04: Seedless Onboarding (Cavos & Passkey Kit)",
+          "file": "tier1/f04-seedless-onboarding.spec.ts",
+          "line": 50,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F04] presents 1-click seedless onboarding options (Cavos & Passkey fallback) on /claim",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f04"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "9782f34eda3818890020-4f8563306e4987831643",
+              "file": "tier1/f04-seedless-onboarding.spec.ts",
+              "line": 51,
+              "column": 3
+            },
+            {
+              "title": "[T1-F04] completes Passkey Kit / WebAuthn registration with CDP virtual authenticator",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f04"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "9782f34eda3818890020-03fc3b75f114a206bf07",
+              "file": "tier1/f04-seedless-onboarding.spec.ts",
+              "line": 95,
+              "column": 3
+            },
+            {
+              "title": "[T1-F04] supports Cavos 1-click onboarding or documented self-funded Testnet fallback",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f04"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "9782f34eda3818890020-36501e85c50204c6bd77",
+              "file": "tier1/f04-seedless-onboarding.spec.ts",
+              "line": 170,
+              "column": 3
+            },
+            {
+              "title": "[T1-F04] authenticates returning user via WebAuthn assertion (navigator.credentials.get)",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f04"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "9782f34eda3818890020-8902e1762b40ff27d96d",
+              "file": "tier1/f04-seedless-onboarding.spec.ts",
+              "line": 206,
+              "column": 3
+            },
+            {
+              "title": "[T1-F04] provisions fresh Testnet receiver account via Friendbot when fallback wallet is created",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f04"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "9782f34eda3818890020-9f7b5531c361511921e0",
+              "file": "tier1/f04-seedless-onboarding.spec.ts",
+              "line": 304,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tier1\\f05-zk-claim-settlement.spec.ts",
+      "file": "tier1/f05-zk-claim-settlement.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F05: Browser ZK Proof & Private USDC Settlement",
+          "file": "tier1/f05-zk-claim-settlement.spec.ts",
+          "line": 66,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F05] parses #v=1&... claim link on /claim and displays note summary",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f05"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3e99023805b5c4a3d011-7e8c74fda76641b34953",
+              "file": "tier1/f05-zk-claim-settlement.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "[T1-F05] serves circuit proving artifacts (.wasm, .zkey, verification_key.json) cleanly",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f05"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3e99023805b5c4a3d011-6727b88d039661fb884b",
+              "file": "tier1/f05-zk-claim-settlement.spec.ts",
+              "line": 99,
+              "column": 3
+            },
+            {
+              "title": "[T1-F05] generates browser Groth16 ZK proof and Poseidon nullifier without server leaks",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f05"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3e99023805b5c4a3d011-1a20bff717e568c3368e",
+              "file": "tier1/f05-zk-claim-settlement.spec.ts",
+              "line": 168,
+              "column": 3
+            },
+            {
+              "title": "[T1-F05] settles USDC on-chain to receiver without exposing sender on claim UI",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f05"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3e99023805b5c4a3d011-fd05a5506c96276fbd60",
+              "file": "tier1/f05-zk-claim-settlement.spec.ts",
+              "line": 266,
+              "column": 3
+            },
+            {
+              "title": "[T1-F05] rejects double-claim of the same voucher nullifier on second attempt",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f05"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3e99023805b5c4a3d011-31ee092a410912702e0c",
+              "file": "tier1/f05-zk-claim-settlement.spec.ts",
+              "line": 370,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tier1\\f06-compliance-receipt.spec.ts",
+      "file": "tier1/f06-compliance-receipt.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F06: Selective Disclosure Compliance Receipt & Verifier",
+          "file": "tier1/f06-compliance-receipt.spec.ts",
+          "line": 55,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F06] validates ComplianceReceipt completeness for 1-on-1 voucher (G... recipient)",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f06"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "b3707378770575b52127-1da78d28eab1475f0767",
+              "file": "tier1/f06-compliance-receipt.spec.ts",
+              "line": 56,
+              "column": 3
+            },
+            {
+              "title": "[T1-F06] validates ComplianceReceipt completeness for multi-claim drop (C... Passkey + escrowId)",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f06"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "b3707378770575b52127-5a64ab5ff076840b0bda",
+              "file": "tier1/f06-compliance-receipt.spec.ts",
+              "line": 76,
+              "column": 3
+            },
+            {
+              "title": "[T1-F06] enforces valid BN254 viewingTag, distinct tx hashes, and zero sender leak",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f06"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "b3707378770575b52127-3c485b3f24b2160caafb",
+              "file": "tier1/f06-compliance-receipt.spec.ts",
+              "line": 113,
+              "column": 3
+            },
+            {
+              "title": "[T1-F06] renders /verify receipt verifier UI and verifies valid ComplianceReceipt JSON",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f06"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "b3707378770575b52127-cd371c44974392bd6376",
+              "file": "tier1/f06-compliance-receipt.spec.ts",
+              "line": 126,
+              "column": 3
+            },
+            {
+              "title": "[T1-F06] detects tampered receipt fields and supports printable audit certificate view",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f06"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "b3707378770575b52127-42c7cc48dd4879b207e1",
+              "file": "tier1/f06-compliance-receipt.spec.ts",
+              "line": 164,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tier1\\f07-reflector-fx.spec.ts",
+      "file": "tier1/f07-reflector-fx.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F07: Reflector Oracle FX & Value-Lock",
+          "file": "tier1/f07-reflector-fx.spec.ts",
+          "line": 70,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F07] lists all 5 required currencies (TRY, EUR, IDR, CLP, USD) in currency selector",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f07"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "2edc59bd2965a592312d-64122f98b5a0e0b91fcb",
+              "file": "tier1/f07-reflector-fx.spec.ts",
+              "line": 71,
+              "column": 3
+            },
+            {
+              "title": "[T1-F07] queries live Reflector Testnet Forex Pulse (EUR/USD) via SEP-40",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f07"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "2edc59bd2965a592312d-6339cae898aa59ed0fad",
+              "file": "tier1/f07-reflector-fx.spec.ts",
+              "line": 120,
+              "column": 3
+            },
+            {
+              "title": "[T1-F07] queries live Reflector Testnet External CEX/DEX & Assets Pulse feeds (USDC/XLM)",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f07"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "2edc59bd2965a592312d-3a659f7780b87627409a",
+              "file": "tier1/f07-reflector-fx.spec.ts",
+              "line": 187,
+              "column": 3
+            },
+            {
+              "title": "[T1-F07] handles Testnet Option::None gracefully for emerging-market currencies (TRY, IDR, CLP)",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f07"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "2edc59bd2965a592312d-6b75797fa5971c04bf84",
+              "file": "tier1/f07-reflector-fx.spec.ts",
+              "line": 246,
+              "column": 3
+            },
+            {
+              "title": "[T1-F07] supports Reflector value-lock toggle and renders local currency reference on /claim",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f07"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "2edc59bd2965a592312d-dd4dad36f40c65cff1f9",
+              "file": "tier1/f07-reflector-fx.spec.ts",
+              "line": 324,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tier1\\f08-escrow-toggle.spec.ts",
+      "file": "tier1/f08-escrow-toggle.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F08: Trustless Work / Soroban Milestone Escrow",
+          "file": "tier1/f08-escrow-toggle.spec.ts",
+          "line": 59,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F08] renders Trustless Work / Soroban milestone escrow toggle on /create",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f08"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f990d58a285aa1e618d4-cf19b8f72d4471f7f97f",
+              "file": "tier1/f08-escrow-toggle.spec.ts",
+              "line": 60,
+              "column": 3
+            },
+            {
+              "title": "[T1-F08] displays milestone escrow management workflow controls on /escrow",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f08"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f990d58a285aa1e618d4-d7f6dbf6e07c6d0b09fb",
+              "file": "tier1/f08-escrow-toggle.spec.ts",
+              "line": 97,
+              "column": 3
+            },
+            {
+              "title": "[T1-F08] initializes and funds a milestone escrow via veilcash_escrow on Testnet",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f08"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f990d58a285aa1e618d4-d205415899d2e02e2fdf",
+              "file": "tier1/f08-escrow-toggle.spec.ts",
+              "line": 143,
+              "column": 3
+            },
+            {
+              "title": "[T1-F08] progresses milestone status through approval and fund release",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f08"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f990d58a285aa1e618d4-9fffec68d418a3f3a962",
+              "file": "tier1/f08-escrow-toggle.spec.ts",
+              "line": 209,
+              "column": 3
+            },
+            {
+              "title": "[T1-F08] links escrowId between escrow-locked Cash Note and ComplianceReceipt",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f08"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f990d58a285aa1e618d4-4e11156d5375cbe6fc37",
+              "file": "tier1/f08-escrow-toggle.spec.ts",
+              "line": 260,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tier1\\f09-cloudflare-static.spec.ts",
+      "file": "tier1/f09-cloudflare-static.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F09: Cloudflare Pages Static Export & Zero-Vercel Build",
+          "file": "tier1/f09-cloudflare-static.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F09] enforces zero Vercel configuration files and valid Cloudflare Pages wrangler.toml",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f09"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1be232cf33171c275bfb-add7d63743090bdfc169",
+              "file": "tier1/f09-cloudflare-static.spec.ts",
+              "line": 23,
+              "column": 3
+            },
+            {
+              "title": "[T1-F09] verifies Next.js static export configuration (output: 'export', unoptimized images)",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f09"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1be232cf33171c275bfb-b5f8a6b67bc4d29d9b5c",
+              "file": "tier1/f09-cloudflare-static.spec.ts",
+              "line": 44,
+              "column": 3
+            },
+            {
+              "title": "[T1-F09] serves all static routes (/, /create, /claim, /escrow, /verify) with HTTP 200 and zero runtime errors",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f09"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1be232cf33171c275bfb-473956b81f135aa08b05",
+              "file": "tier1/f09-cloudflare-static.spec.ts",
+              "line": 80,
+              "column": 3
+            },
+            {
+              "title": "[T1-F09] serves static JS/CSS/WASM/zkey assets cleanly without server-side API dependencies",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f09"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1be232cf33171c275bfb-8e7d96513c30d2b3dfff",
+              "file": "tier1/f09-cloudflare-static.spec.ts",
+              "line": 131,
+              "column": 3
+            },
+            {
+              "title": "[T1-F09] hydrates cleanly across desktop (1280x800) and mobile (390x844) viewports without overflow",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f09"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1be232cf33171c275bfb-a3453ea9ab1f984746af",
+              "file": "tier1/f09-cloudflare-static.spec.ts",
+              "line": 182,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "tier1\\f10-testnet-verification.spec.ts",
+      "file": "tier1/f10-testnet-verification.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F10: Stellar Testnet Contract & Unlinkability Verification",
+          "file": "tier1/f10-testnet-verification.spec.ts",
+          "line": 42,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[T1-F10] verifies Stellar Testnet Soroban RPC health and ledger progression",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f10"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3fe203c5b063d613cc5b-2fdd0396e7e1a425ec51",
+              "file": "tier1/f10-testnet-verification.spec.ts",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "[T1-F10] confirms deployed veilcash_vault and veilcash_escrow contracts exist as WASM on Testnet",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f10"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3fe203c5b063d613cc5b-1334962ec1fbcc6434f8",
+              "file": "tier1/f10-testnet-verification.spec.ts",
+              "line": 94,
+              "column": 3
+            },
+            {
+              "title": "[T1-F10] confirms Testnet USDC SAC contract exists on Soroban RPC",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f10"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3fe203c5b063d613cc5b-97058d59324f22c66d1a",
+              "file": "tier1/f10-testnet-verification.spec.ts",
+              "line": 129,
+              "column": 3
+            },
+            {
+              "title": "[T1-F10] queries veilcash_vault Merkle root, leaf count, and nullifier state via Soroban RPC",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f10"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3fe203c5b063d613cc5b-cf2108b07c2437b04b7f",
+              "file": "tier1/f10-testnet-verification.spec.ts",
+              "line": 170,
+              "column": 3
+            },
+            {
+              "title": "[T1-F10] verifies real deposit and claim transactions on Horizon with zero sender-receiver link",
+              "ok": true,
+              "tags": [
+                "tier1",
+                "f10"
+              ],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3fe203c5b063d613cc5b-7389a677b70a39bdf9a2",
+              "file": "tier1/f10-testnet-verification.spec.ts",
+              "line": 216,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-20T17:06:51.395Z",
+    "duration": 1491.3000000000002,
+    "expected": 0,
+    "skipped": 50,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

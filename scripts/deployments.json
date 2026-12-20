@@ -1,0 +1,86 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "usdcSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "usdcAsset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+  "reflectorForexOracle": "CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W",
+  "deployedAt": "2026-12-20T18:21:43.937Z",
+  "contracts": {
+    "veilcash_vault": {
+      "contractId": "CAV2Z23YC7VN6VTJYTLRBCS2DB3OOKYZZ6ZEL52FSD3RI5YJPXYUMENK",
+      "wasmHash": "b8979f1856144c38188f74795494265dca882caac1c70267aea0d9f1ab888f3a",
+      "uploadTxHash": "317ae3e88bf245b74f99652a21e051df79c257aa8d366b9b3576cb14f7c41535",
+      "deployTxHash": "bc091e8dc2a1fc47fb1c062dd5b90fa26f1aa28abee7b7344d351c0551621f4a",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CAV2Z23YC7VN6VTJYTLRBCS2DB3OOKYZZ6ZEL52FSD3RI5YJPXYUMENK"
+    },
+    "veilcash_escrow": {
+      "contractId": "CCEF6TFC3FJ5PAPMNUQTYXO75UHMSG3EYQB2LHYVQZK5BREWWTL2URXL",
+      "wasmHash": "6d9fefc1d9858ed9e85e079d90ee04c28ac25b4e577b7a39a0986dccc355519b",
+      "uploadTxHash": "650b0456bea9d0478c52d19f7b25921c101905bb972ee9cc000f22b98f74708d",
+      "deployTxHash": "617ad925e071f223e526711ca96f3f02d2474a4a4af8461d4e3d8446da55c601",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CCEF6TFC3FJ5PAPMNUQTYXO75UHMSG3EYQB2LHYVQZK5BREWWTL2URXL"
+    }
+  },
+  "accounts": {
+    "adminPublicKey": "GCNVVQVIG75E4GP36ERFE33QWXGATPL4X75QHGAP6YMZ7TCWKIE2EWXR",
+    "senderPublicKey": "GA6XUGLVTUZKCUQBXN5N5LLU2K64NK2LOFJ62LZIMNVZ47FKAWBYDXDG",
+    "recipientPublicKey": "GBRMOATMRUSXVPRTI4GLIOYQGUUXOYQLOPYUUDXEZ5KL4LM3UITKWW2B",
+    "escrowApproverPublicKey": "GCPP4M2D57LSKTHRMI4EF6U2MABF6GQ7EHGWFIDFRVSV2MRAHMV4TW6P",
+    "escrowProviderPublicKey": "GDB7QHLDERPXX2SMY5ULQHLIJ3BGGX5NKMDAKILBLLPE6W7OEYACJFDW"
+  },
+  "funding": {
+    "senderTrustlineTxHash": "ce44fd0be97b93214d40217bdf0d41dba66c3ff327b5efdd276ddcde317ae755",
+    "recipientTrustlineTxHash": "af6aaad4d68c3768becc3a82a82273f254f4071b8d5cbfbc0f8555224f8d9c25",
+    "providerTrustlineTxHash": "b5321a1a51d201842455d8e93447be5f61827bdb4ae363ee758d9d007ee7c9e5",
+    "senderAcquireUsdcTxHash": "dab161fcf850c2adca602fbd3ae168082d4b807e983b5aadcc20d845b7209ed0"
+  },
+  "vaultVerification": {
+    "leafIndex": 0,
+    "commitmentHex": "0700f3319a718d80403d6c5291bb0aaacb902d4ee1862dbfb505841b4cd6dffa",
+    "merkleRootHex": "2b32de68a36dcb0529dc902dc36e4694455cbbcce41532659dedc808151fe67f",
+    "nullifierHashHex": "0a8585a94772a4c9522dd1b7d5941f7dbd45c407a0197a22313bba0c5fa02072",
+    "amountStroops": "10000000",
+    "nullifierUsedOnChain": true,
+    "recipientUsdcBefore": "0.0000000",
+    "recipientUsdcAfter": "1.0000000",
+    "depositTxHash": "32e713ed4ecdde5e29d08644d82152c0a74ccda58eabf7eebf04d715c229bbc7",
+    "depositExplorerUrl": "https://stellar.expert/explorer/testnet/tx/32e713ed4ecdde5e29d08644d82152c0a74ccda58eabf7eebf04d715c229bbc7",
+    "claimTxHash": "748f2f7960665d3f58a7e611e5b7340755f947d436d54c7ca916d71f0acf9d37",
+    "claimExplorerUrl": "https://stellar.expert/explorer/testnet/tx/748f2f7960665d3f58a7e611e5b7340755f947d436d54c7ca916d71f0acf9d37"
+  },
+  "oracleVerification": {
+    "oracleContract": "CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W",
+    "eurPrice": "107040000000000",
+    "tryPrice": null
+  },
+  "escrowVerification": {
+    "escrowIdLabel": "veilcash-m2-escrow-1797790852915",
+    "escrowIdHex": "00be0c3b0cfc13e27ab4b2626a867a533737f041bce5294ba85e8c04237f2ae6",
+    "amountStroops": "2000000",
+    "providerUsdcAfter": "0.2000000",
+    "finalState": {
+      "funded": true,
+      "approved": true,
+      "released": true,
+      "status": "delivered"
+    },
+    "initializeTxHash": "52e94bc33084cdea71234be65cdfdf9fdb893a5bd2b9a424aebf85bc35d59ce7",
+    "initializeExplorerUrl": "https://stellar.expert/explorer/testnet/tx/52e94bc33084cdea71234be65cdfdf9fdb893a5bd2b9a424aebf85bc35d59ce7",
+    "fundTxHash": "765d472490eb81b8dec9ad65a1b0ea3fa5e929a025fcd5487751e4765e5af815",
+    "fundExplorerUrl": "https://stellar.expert/explorer/testnet/tx/765d472490eb81b8dec9ad65a1b0ea3fa5e929a025fcd5487751e4765e5af815",
+    "statusTxHash": "03a279e91dbec4c70e4b158d09c1dafc7e6a92c84d8c9455a0ce70090decaaaf",
+    "statusExplorerUrl": "https://stellar.expert/explorer/testnet/tx/03a279e91dbec4c70e4b158d09c1dafc7e6a92c84d8c9455a0ce70090decaaaf",
+    "approveTxHash": "e32ff59694a352d3c8f458468fb4b072cc8ddf055515b0a8c1bbc205f66ebe99",
+    "approveExplorerUrl": "https://stellar.expert/explorer/testnet/tx/e32ff59694a352d3c8f458468fb4b072cc8ddf055515b0a8c1bbc205f66ebe99",
+    "releaseTxHash": "096eef76232612ebb47d55ec9f72d10a8719d4439b6d426a2c9700a7a28149ce",
+    "releaseExplorerUrl": "https://stellar.expert/explorer/testnet/tx/096eef76232612ebb47d55ec9f72d10a8719d4439b6d426a2c9700a7a28149ce"
+  },
+  "demo": {
+    "depositTxHash": "32e713ed4ecdde5e29d08644d82152c0a74ccda58eabf7eebf04d715c229bbc7",
+    "claimTxHash": "748f2f7960665d3f58a7e611e5b7340755f947d436d54c7ca916d71f0acf9d37",
+    "sender": "GA6XUGLVTUZKCUQBXN5N5LLU2K64NK2LOFJ62LZIMNVZ47FKAWBYDXDG",
+    "receiver": "GBRMOATMRUSXVPRTI4GLIOYQGUUXOYQLOPYUUDXEZ5KL4LM3UITKWW2B"
+  }
+}
