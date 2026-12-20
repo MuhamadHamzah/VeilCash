@@ -64,13 +64,13 @@ export function BanknoteCard({
     let active = true;
     const target = claimLink || "https://veilcash.xyz/claim/";
     QRCode.toDataURL(target, {
-      width: 320,
-      margin: 4,
+      width: 360,
+      margin: 3,
       color: {
-        dark: "#1F1B16",
-        light: "#FFFFFF",
+        dark: "#E6C277",
+        light: "#0B0A08",
       },
-      errorCorrectionLevel: "L",
+      errorCorrectionLevel: "H",
     })
       .then((url) => {
         if (active) setQrDataUrl(url);
@@ -206,16 +206,24 @@ export function BanknoteCard({
             {qrDataUrl ? (
               <div
                 data-testid="note-qr"
-                className="flex shrink-0 flex-col items-center rounded-lg border border-[#e6c277]/35 bg-white p-2.5"
+                className="flex shrink-0 flex-col items-center rounded-xl border border-[#e6c277]/35 bg-[#0b0a08] p-3 shadow-[inset_0_1px_0_rgba(230,194,119,0.12)]"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={qrDataUrl}
-                  alt="VeilCash bearer note QR code"
-                  className="size-44 sm:size-48"
-                  style={{ imageRendering: "pixelated" }}
-                />
-                <span className="mt-1 font-mono text-[10px] text-[#1f1b16]">
+                <div className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrDataUrl}
+                    alt="VeilCash bearer note QR code"
+                    className="size-44 rounded-md sm:size-48"
+                    style={{ imageRendering: "pixelated" }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-[#0b0a08] p-1 ring-1 ring-[#e6c277]/45"
+                  >
+                    <VeilCashLogo size={34} />
+                  </div>
+                </div>
+                <span className="mt-1.5 font-mono text-[10px] tracking-wide text-[#e6c277]/75">
                   Scan to claim
                 </span>
               </div>
