@@ -14,6 +14,7 @@ const nodeBuiltinFallbacks = {
 } as const;
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   output: "export",
   images: {
     unoptimized: true,
