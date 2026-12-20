@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { VeilCashLogo } from "../components/VeilCashLogo";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -29,6 +30,23 @@ export const metadata: Metadata = {
   title: "VeilCash — Zero-Knowledge Digital Cash Links on Stellar",
   description:
     "Private, seedless USDC cash notes and multi-claim drops on Stellar Soroban with selective-disclosure compliance receipts.",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/veilcash-logo.png",
+  },
+  openGraph: {
+    title: "VeilCash — Zero-Knowledge Digital Cash Links on Stellar",
+    description:
+      "Private, seedless USDC cash notes and multi-claim drops on Stellar Soroban with selective-disclosure compliance receipts.",
+    images: [
+      {
+        url: "/veilcash-logo.png",
+        width: 1024,
+        height: 1024,
+        alt: "VeilCash logo",
+      },
+    ],
+  },
 };
 
 const navLinks = [
@@ -53,15 +71,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link
               href="/"
               prefetch={false}
-              className="flex shrink-0 items-center gap-2.5 text-lg font-semibold tracking-tight text-[var(--vc-text-primary)]"
+              className="flex shrink-0 items-center"
             >
-              <span
-                aria-hidden="true"
-                className="inline-flex size-6 items-center justify-center rounded border border-[var(--vc-border-strong)] bg-[var(--vc-bg-surface)] font-mono text-xs font-medium text-[var(--vc-accent)]"
-              >
-                V
-              </span>
-              <span>VeilCash</span>
+              <VeilCashLogo size={32} showWordmark />
             </Link>
             <nav aria-label="Primary" className="flex flex-wrap items-center gap-0.5 sm:flex-nowrap sm:gap-2">
               {navLinks.map((item) => (
@@ -88,7 +100,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <p className="text-pretty">
               VeilCash — BN254 Groth16 bearer USDC cash notes on Stellar Testnet.
             </p>
-            <p className="font-mono text-xs tabular-nums">veilcash.xyz</p>
+            <p className="inline-flex items-center gap-2 font-mono text-xs tabular-nums">
+              <VeilCashLogo size={20} />
+              <span>veilcash.xyz</span>
+            </p>
           </div>
         </footer>
       </body>

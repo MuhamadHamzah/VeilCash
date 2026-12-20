@@ -14,6 +14,7 @@ import QRCode from "qrcode";
 import { STELLAR_EXPERT_TESTNET_URL } from "../lib/stellar/constants";
 import type { NoteMode, SupportedCurrency } from "../lib/zk/note-link";
 import { stroopsToUsdc } from "../lib/notes";
+import { VeilCashLogo } from "./VeilCashLogo";
 
 export interface BanknoteCardProps {
   amountStroops: bigint;
@@ -149,6 +150,7 @@ export function BanknoteCard({
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs text-[var(--vc-text-muted)]">
+                <VeilCashLogo size={24} />
                 <span className="font-mono tracking-normal">{serial}</span>
                 <span aria-hidden="true">·</span>
                 <span>{isPreview ? "Bearer instrument preview" : "Digital bearer note"}</span>

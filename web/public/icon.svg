@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="VeilCash logo">
+  <defs>
+    <linearGradient id="vc-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171511" />
+      <stop offset="100%" stop-color="#0C0B09" />
+    </linearGradient>
+    <linearGradient id="vc-ring" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3DC8B" />
+      <stop offset="50%" stop-color="#C99E2C" />
+      <stop offset="100%" stop-color="#8F6A16" />
+    </linearGradient>
+    <linearGradient id="vc-gold-front" x1="14" y1="16" x2="36" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5DF8E" />
+      <stop offset="55%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#B08720" />
+    </linearGradient>
+    <linearGradient id="vc-gold-back" x1="50" y1="16" x2="28" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D9B44A" />
+      <stop offset="55%" stop-color="#B38822" />
+      <stop offset="100%" stop-color="#7C5A10" />
+    </linearGradient>
+    <linearGradient id="vc-keystone" x1="28" y1="16" x2="36" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF0BF" />
+      <stop offset="100%" stop-color="#D4AF37" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded obsidian seal -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#vc-bg)" stroke="url(#vc-ring)" stroke-width="1.5" />
+
+  <!-- Subtle corner registration marks -->
+  <path d="M9 14V10.5A1.5 1.5 0 0 1 10.5 9H14" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="0.9" stroke-linecap="round" />
+  <path d="M55 14V10.5A1.5 1.5 0 0 0 53.5 9H50" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="0.9" stroke-linecap="round" />
+  <path d="M9 50V53.5A1.5 1.5 0 0 0 10.5 55H14" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="0.9" stroke-linecap="round" />
+  <path d="M55 50V53.5A1.5 1.5 0 0 1 53.5 55H50" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="0.9" stroke-linecap="round" />
+
+  <!-- Rear folded veil wing forming right side of V -->
+  <path d="M49.5 18H40.5L28 45.5L32 50L49.5 18Z" fill="url(#vc-gold-back)" />
+
+  <!-- Inner crease shadow -->
+  <path d="M32 50L28 45.5L32 37.5L36.2 42.3L32 50Z" fill="#0C0B09" fill-opacity="0.35" />
+
+  <!-- Front luminous ribbon forming left side of V -->
+  <path d="M14.5 18H23.5L36.2 42.3L32 50L14.5 18Z" fill="url(#vc-gold-front)" />
+
+  <!-- Facet edge highlight -->
+  <path d="M23.5 18L36.2 42.3" stroke="#FCF3CC" stroke-opacity="0.55" stroke-width="0.7" />
+
+  <!-- Center diamond security keystone -->
+  <path d="M32 16.5L36 21.5L32 26.5L28 21.5L32 16.5Z" fill="url(#vc-keystone)" />
+</svg>
