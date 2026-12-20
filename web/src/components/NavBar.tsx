@@ -12,11 +12,11 @@ import {
 import {
   ArrowDownToLine,
   ArrowUpRight,
+  BanknoteArrowUp,
   Home,
   LockKeyhole,
   Menu,
   ShieldCheck,
-  Sparkles,
   X,
 } from "lucide-react";
 import { VeilCashLogo } from "./VeilCashLogo";
@@ -34,7 +34,7 @@ const navLinks = [
     label: "Create",
     mobileLabel: "Create note",
     desc: "Mint 1-on-1 voucher or drop",
-    Icon: Sparkles,
+    Icon: BanknoteArrowUp,
   },
   {
     href: "/claim/",
