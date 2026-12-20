@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
 import type { ReactNode } from "react";
+import { Footer } from "../components/Footer";
 import { NavBar } from "../components/NavBar";
-import { VeilCashLogo } from "../components/VeilCashLogo";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -61,20 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
         <main className="flex-1">{children}</main>
 
-        <footer
-          data-print-hide="true"
-          className="border-t border-[var(--vc-border-hairline)] py-6 text-sm text-[var(--vc-text-muted)]"
-        >
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p className="text-pretty">
-              VeilCash: BN254 Groth16 bearer USDC cash notes on Stellar Testnet.
-            </p>
-            <p className="inline-flex items-center gap-2 font-mono text-xs tabular-nums">
-              <VeilCashLogo size={20} />
-              <span>veilcash.xyz</span>
-            </p>
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   );
