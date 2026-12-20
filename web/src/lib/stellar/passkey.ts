@@ -106,11 +106,13 @@ export async function createOrConnectPasskeyWallet(options?: {
 
   let contractId: string;
   let keyIdBase64: string;
+  let isKitConnected = false;
 
   if (options?.keyId) {
     const connected = await kit.connectWallet({ keyId: options.keyId });
     contractId = connected.contractId;
     keyIdBase64 = connected.keyIdBase64;
+    isKitConnected = true;
   } else {
     const storage = new LocalStorageAdapter();
     const existing = await storage.getAll();
@@ -118,6 +120,7 @@ export async function createOrConnectPasskeyWallet(options?: {
       const connected = await kit.connectWallet({ keyId: existing[0].keyId });
       contractId = connected.contractId;
       keyIdBase64 = connected.keyIdBase64;
+      isKitConnected = true;
     } else {
       const created = await kit.createWallet(
         options?.appName ?? "VeilCash",
@@ -145,11 +148,18 @@ export async function createOrConnectPasskeyWallet(options?: {
       }
 
       await kit.confirmWalletCreation(created, deployHash);
-      const connected = await kit.connectWallet({ keyId: created.keyIdBase64 });
-      contractId = connected.contractId;
-      keyIdBase64 = connected.keyIdBase64;
+      // Avoid a redundant third WebAuthn prompt right after create + genesis bind.
+      contractId = created.contractId;
+      keyIdBase64 = created.keyIdBase64;
     }
   }
+
+  const ensureKitConnected = async () => {
+    if (!isKitConnected) {
+      await kit.connectWallet({ keyId: keyIdBase64 });
+      isKitConnected = true;
+    }
+  };
 
   return {
     provider: "passkey",
@@ -158,9 +168,11 @@ export async function createOrConnectPasskeyWallet(options?: {
     keyIdBase64,
     funderKeypair,
     async signAssembledTransaction<T>(tx: AssembledTransaction<T>) {
+      await ensureKitConnected();
       return kit.sign(tx);
     },
     async signAndSubmitContractCall({ contractId: targetContract, method, args }) {
+      await ensureKitConnected();
       const contract = new Contract(targetContract);
       const op = contract.call(method, ...args);
       const assembled = await AssembledTransaction.buildWithOp(op, {
@@ -189,6 +201,7 @@ export async function createOrConnectPasskeyWallet(options?: {
       return { txHash: res.hash };
     },
     disconnect() {
+      isKitConnected = false;
       kit.disconnect();
     },
   };

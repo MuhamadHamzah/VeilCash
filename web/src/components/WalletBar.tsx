@@ -54,8 +54,8 @@ const CONNECT_STAGES: Record<BusyKind, readonly [string, string, string]> = {
     "Syncing Testnet balances",
   ],
   passkey: [
-    "Prompting device biometric passkey",
-    "Confirming smart wallet on Soroban",
+    "Confirm passkey (1/2 create, 2/2 bind)",
+    "Deploying smart wallet on Soroban",
     "Syncing Testnet balances",
   ],
   faucet: [
