@@ -2,36 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Mouse } from "lucide-react";
 import { LogoMint, VEILCASH_COIN_SVG } from "./ui/logo-mint";
 import { AmbientGoldBeams, BlurFade } from "./ui/motion-primitives";
 
-const METALS = [
-  {
-    name: "Gold",
-    color: "#e6c277",
-    swatch: "linear-gradient(145deg,#fff1bc,#ba8435)",
-  },
-  {
-    name: "Silver",
-    color: "#d5dde5",
-    swatch: "linear-gradient(145deg,#f9fcff,#a6b0bd)",
-  },
-  {
-    name: "Copper",
-    color: "#d08c73",
-    swatch: "linear-gradient(145deg,#ffc4a5,#a45c42)",
-  },
-  {
-    name: "Titanium",
-    color: "#3c4656",
-    swatch: "linear-gradient(145deg,#65768a,#202733)",
-  },
-] as const;
-
 export function HeroCoinShowcase() {
-  const [color, setColor] = useState<string>(METALS[0].color);
   const [autoRotate, setAutoRotate] = useState(true);
 
   return (
@@ -103,51 +78,8 @@ export function HeroCoinShowcase() {
           </BlurFade>
 
           <BlurFade delay={0.44} yOffset={8}>
-            <div className="max-w-sm space-y-4 border-t border-[var(--vc-border-hairline)] pt-5">
-              <div>
-                <span className="block text-xs font-medium text-[var(--vc-text-secondary)]">
-                  Coin finish
-                </span>
-                <div
-                  className="mt-2 flex flex-wrap gap-1.5"
-                  role="group"
-                  aria-label="Coin material finish"
-                >
-                  {METALS.map((m) => {
-                    const active = color === m.color;
-                    return (
-                      <button
-                        key={m.name}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setColor(m.color)}
-                        className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs transition-colors duration-150 ${
-                          active
-                            ? "text-[var(--vc-text-primary)]"
-                            : "text-[var(--vc-text-secondary)] hover:text-[var(--vc-text-primary)]"
-                        }`}
-                      >
-                        {active ? (
-                          <motion.span
-                            layoutId="vc-metal-pill"
-                            aria-hidden="true"
-                            transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                            className="absolute inset-0 rounded-lg border border-[var(--vc-border-strong)] bg-[var(--vc-bg-raised)]"
-                          />
-                        ) : null}
-                        <span
-                          aria-hidden="true"
-                          className="relative z-10 inline-block size-3 shrink-0 rounded-full ring-1 ring-white/25"
-                          style={{ background: m.swatch }}
-                        />
-                        <span className="relative z-10">{m.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-4 border-t border-[var(--vc-border-hairline)] pt-3">
+            <div className="max-w-sm border-t border-[var(--vc-border-hairline)] pt-4">
+              <div className="flex items-center justify-between gap-4">
                 <span className="text-xs text-[var(--vc-text-secondary)]">Auto-rotate coin</span>
                 <button
                   type="button"
@@ -178,7 +110,7 @@ export function HeroCoinShowcase() {
           <div className="relative w-full max-w-[520px] lg:max-w-[560px]">
             <LogoMint
               logoSvg={VEILCASH_COIN_SVG}
-              color={color}
+              color="#e6c277"
               speed={autoRotate ? 0.65 : 0}
               background="transparent"
               label="VeilCash 3D metallic gold coin"
