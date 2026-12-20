@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, ExternalLink, Search, ShieldCheck } from "lucide-react";
+import { BackToHomeLink } from "../../components/BackToHomeLink";
 import { WalletBar, type ConnectedWallet } from "../../components/WalletBar";
 import { BlurFade, GoldSpotlightCard } from "../../components/ui/motion-primitives";
 import { TESTNET_DEPLOYMENT } from "../../lib/deployments";
@@ -140,6 +141,7 @@ export default function EscrowPage() {
       <BlurFade>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
+            <BackToHomeLink />
             <h1
               className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
               style={{ fontFamily: "var(--font-display), Georgia, serif" }}

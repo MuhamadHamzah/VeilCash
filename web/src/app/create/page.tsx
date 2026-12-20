@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, LockKeyhole, RefreshCw, ShieldCheck } from "lucide-react";
+import { BackToHomeLink } from "../../components/BackToHomeLink";
 import { BanknoteCard } from "../../components/BanknoteCard";
 import { WalletBar, type ConnectedWallet } from "../../components/WalletBar";
 import { BlurFade } from "../../components/ui/motion-primitives";
@@ -184,6 +185,7 @@ export default function CreateNotePage() {
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <BlurFade>
         <div className="max-w-2xl">
+          <BackToHomeLink />
           <h1
             className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
             style={{ fontFamily: "var(--font-display), Georgia, serif" }}

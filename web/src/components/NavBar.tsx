@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { VeilCashLogo } from "./VeilCashLogo";
 
 const navLinks = [
+  { href: "/", label: "Home" },
   { href: "/create/", label: "Create note" },
   { href: "/claim/", label: "Claim note" },
   { href: "/escrow/", label: "Escrow" },

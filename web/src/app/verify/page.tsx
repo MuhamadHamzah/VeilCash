@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, ExternalLink, ShieldCheck } from "lucide-react";
+import { BackToHomeLink } from "../../components/BackToHomeLink";
 import {
   BlurFade,
   GoldBorderBeam,
@@ -122,6 +123,7 @@ export default function VerifyReceiptPage() {
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <BlurFade>
         <div className="max-w-2xl">
+          <BackToHomeLink />
           <h1
             className="text-balance text-3xl font-medium tracking-tight text-[var(--vc-text-primary)] sm:text-4xl"
             style={{ fontFamily: "var(--font-display), Georgia, serif" }}
