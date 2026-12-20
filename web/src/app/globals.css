@@ -191,6 +191,33 @@
   }
 }
 
+@keyframes vc-shimmer-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vc-comet-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+@keyframes vc-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 .vc-beam-spinner {
   animation: vc-beam-spin var(--vc-beam-duration, 8s) linear infinite;
 }
@@ -202,6 +229,40 @@
 
 .vc-pulse-ring {
   animation: vc-shimmer-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.vc-btn-shimmer {
+  background: linear-gradient(
+    110deg,
+    transparent 22%,
+    rgba(230, 194, 119, 0.2) 45%,
+    rgba(255, 244, 214, 0.32) 50%,
+    rgba(230, 194, 119, 0.2) 55%,
+    transparent 78%
+  );
+  animation: vc-shimmer-sweep 1.5s linear infinite;
+}
+
+.vc-comet-bar {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(230, 194, 119, 0.9) 50%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px rgba(230, 194, 119, 0.65);
+  animation: vc-comet-slide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.vc-skeleton-gold {
+  background: linear-gradient(
+    90deg,
+    #14120e 0%,
+    rgba(230, 194, 119, 0.14) 50%,
+    #14120e 100%
+  );
+  background-size: 200% 100%;
+  animation: vc-skeleton-shimmer 1.5s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

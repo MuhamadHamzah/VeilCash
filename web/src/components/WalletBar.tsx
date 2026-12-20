@@ -1,8 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, Fingerprint, LogOut, RefreshCw, Sparkles, Wallet } from "lucide-react";
-import { acquireTestUsdc, getBalances, shortAddress, type SessionWallet, type WalletBalances } from "../lib/session";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Check,
+  ExternalLink,
+  Fingerprint,
+  LogOut,
+  RefreshCw,
+  Sparkles,
+  Wallet,
+} from "lucide-react";
+import {
+  acquireTestUsdc,
+  getBalances,
+  shortAddress,
+  type SessionWallet,
+  type WalletBalances,
+} from "../lib/session";
 import { CAVOS_APP_ID, STELLAR_EXPERT_TESTNET_URL } from "../lib/stellar/constants";
 import type { SeedlessWalletSession } from "../lib/stellar/wallet";
 import { connectSeedlessWallet } from "../lib/stellar/wallet";
@@ -30,6 +45,167 @@ export interface WalletBarProps {
   onStatusMessage?: (msg: string) => void;
 }
 
+type BusyKind = "cavos" | "passkey" | "faucet" | "usdc";
+
+const CONNECT_STAGES: Record<BusyKind, readonly [string, string, string]> = {
+  cavos: [
+    "Deriving seedless vault",
+    "Funding Stellar Testnet account",
+    "Syncing Testnet balances",
+  ],
+  passkey: [
+    "Prompting device biometric passkey",
+    "Confirming smart wallet on Soroban",
+    "Syncing Testnet balances",
+  ],
+  faucet: [
+    "Generating Testnet session key",
+    "Funding account via Friendbot",
+    "Syncing Testnet balances",
+  ],
+  usdc: [
+    "Funding fresh Testnet wallet",
+    "Opening USDC trustline on Stellar",
+    "Swapping XLM for 10 USDC on DEX",
+  ],
+};
+
+function GoldArcSpinner({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={`${className} shrink-0 animate-spin`}
+      style={{ animationDuration: "0.75s" }}
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        stroke="rgba(230, 194, 119, 0.24)"
+        strokeWidth="2.4"
+      />
+      <path
+        d="M12 3a9 9 0 0 1 9 9"
+        stroke="#e6c277"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function OrbitingGoldDot() {
+  return (
+    <span className="relative inline-flex size-[18px] shrink-0 items-center justify-center" aria-hidden="true">
+      <span className="absolute inset-0 rounded-full border border-[#e6c277]/28" />
+      <span className="size-1.5 rounded-full bg-[#e6c277]/80" />
+      <span
+        className="absolute inset-0 animate-spin"
+        style={{ animationDuration: "1.35s" }}
+      >
+        <span className="absolute -top-0.5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-[#f5df9f] shadow-[0_0_8px_rgba(230,194,119,0.9)]" />
+      </span>
+    </span>
+  );
+}
+
+function LiveConnectStrip({
+  busy,
+  stageIndex,
+  elapsedMs,
+}: {
+  busy: BusyKind | null;
+  stageIndex: 0 | 1 | 2;
+  elapsedMs: number;
+}) {
+  return (
+    <AnimatePresence initial={false}>
+      {busy ? (
+        <motion.div
+          key="vc-live-connect-strip"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden"
+        >
+          <div className="relative mt-3 overflow-hidden rounded-lg border border-[#e6c277]/22 bg-[#0b0a08] px-3 py-2.5">
+            {/* Indeterminate champagne-gold comet progress track */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-[2px] overflow-hidden bg-[#e6c277]/12"
+            >
+              <div className="vc-comet-bar h-full w-1/3 rounded-full" />
+            </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <OrbitingGoldDot />
+                <div className="min-w-0 overflow-hidden">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.p
+                      key={`${busy}-${stageIndex}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="truncate text-xs font-medium text-[#f5e7c2]"
+                    >
+                      {CONNECT_STAGES[busy][stageIndex]}
+                    </motion.p>
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#e6c277]/80">
+                {(elapsedMs / 1000).toFixed(1)}s
+              </span>
+            </div>
+
+            {/* 3-step mini-stepper */}
+            <div className="mt-2.5 grid grid-cols-3 gap-1.5" aria-hidden="true">
+              {([0, 1, 2] as const).map((idx) => {
+                const isDone = idx < stageIndex;
+                const isActive = idx === stageIndex;
+                return (
+                  <div
+                    key={idx}
+                    className={`flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] transition-colors duration-200 ${
+                      isDone
+                        ? "border-[#e6c277]/45 bg-[#e6c277]/15 text-[#f7e7be]"
+                        : isActive
+                          ? "border-[#e6c277]/40 bg-[#e6c277]/[0.08] text-[#f5e7c2]"
+                          : "border-[#e6c277]/12 bg-transparent text-[var(--vc-text-muted)]"
+                    }`}
+                  >
+                    {isDone ? (
+                      <span className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-full bg-[#e6c277] text-[#090806]">
+                        <Check className="size-2.5" strokeWidth={2.8} />
+                      </span>
+                    ) : isActive ? (
+                      <span className="relative inline-flex size-2.5 shrink-0 items-center justify-center">
+                        <span className="vc-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#e6c277]/75" />
+                        <span className="relative inline-flex size-1.5 rounded-full bg-[#e6c277]" />
+                      </span>
+                    ) : (
+                      <span className="inline-flex size-1.5 shrink-0 rounded-full bg-[#e6c277]/28" />
+                    )}
+                    <span className="truncate font-mono">
+                      {idx === 0 ? "Step 1" : idx === 1 ? "Step 2" : "Step 3"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
 export function WalletBar({
   wallet,
   onChange,
@@ -38,13 +214,32 @@ export function WalletBar({
   purpose = "sender",
   onStatusMessage,
 }: WalletBarProps) {
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<BusyKind | null>(null);
+  const [stageIndex, setStageIndex] = useState<0 | 1 | 2>(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string>("");
   const [balances, setBalances] = useState<WalletBalances | null>(null);
 
+  useEffect(() => {
+    if (!busy) return;
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      setElapsedMs(Date.now() - startedAt);
+    }, 100);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [busy]);
+
   const refreshBalances = useCallback(async (addr: string) => {
-    const next = await getBalances(addr);
-    setBalances(next);
+    setRefreshing(true);
+    try {
+      const next = await getBalances(addr);
+      setBalances(next);
+    } finally {
+      setRefreshing(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -62,13 +257,21 @@ export function WalletBar({
     };
   }, [wallet?.address]);
 
-  async function handleConnectCavos() {
-    setBusy("cavos");
+  function startBusy(kind: BusyKind) {
+    setElapsedMs(0);
+    setStageIndex(0);
+    setBusy(kind);
     setError("");
+  }
+
+  async function handleConnectCavos() {
+    startBusy("cavos");
     onStatusMessage?.("Connecting seedless wallet via Cavos on Stellar Testnet");
     try {
       const session = await connectSeedlessWallet({ preferredProvider: "cavos" });
+      setStageIndex(1);
       await session.ensureReady();
+      setStageIndex(2);
       const label =
         session.provider === "cavos-hosted"
           ? "Cavos (sponsored)"
@@ -90,12 +293,13 @@ export function WalletBar({
   }
 
   async function handleConnectPasskey() {
-    setBusy("passkey");
-    setError("");
+    startBusy("passkey");
     onStatusMessage?.("Prompting device passkey via Passkey Kit");
     try {
       const session = await connectSeedlessWallet({ preferredProvider: "passkey" });
+      setStageIndex(1);
       await session.ensureReady();
+      setStageIndex(2);
       onChange({
         kind: "seedless",
         session,
@@ -115,13 +319,14 @@ export function WalletBar({
   }
 
   async function handleQuickTestnetSession() {
-    setBusy("faucet");
-    setError("");
+    startBusy("faucet");
     onStatusMessage?.("Funding a fresh Testnet account via Friendbot");
     try {
       const { loadSession, ensureFunded } = await import("../lib/session");
       const session = loadSession(defaultSessionRole);
+      setStageIndex(1);
       await ensureFunded(session);
+      setStageIndex(2);
       onChange({
         kind: "session",
         session,
@@ -140,13 +345,14 @@ export function WalletBar({
   async function handleAcquireUsdc() {
     if (!wallet || wallet.kind !== "session") {
       // Create a funded browser Testnet session so deposits work in 1 click without Freighter
-      setBusy("usdc");
-      setError("");
+      startBusy("usdc");
       try {
         const { loadSession } = await import("../lib/session");
         const session = loadSession(defaultSessionRole);
         onStatusMessage?.("Funding via Friendbot and swapping XLM for 10 Testnet USDC");
+        setStageIndex(1);
         await acquireTestUsdc(session, "10.0000000");
+        setStageIndex(2);
         onChange({
           kind: "session",
           session,
@@ -163,11 +369,12 @@ export function WalletBar({
       return;
     }
 
-    setBusy("usdc");
-    setError("");
+    startBusy("usdc");
     onStatusMessage?.("Swapping Testnet XLM for 10 USDC on Stellar DEX");
     try {
+      setStageIndex(1);
       await acquireTestUsdc(wallet.session, "10.0000000");
+      setStageIndex(2);
       await refreshBalances(wallet.address);
       onStatusMessage?.("10.00 Testnet USDC added to your Testnet session");
     } catch (err) {
@@ -190,147 +397,392 @@ export function WalletBar({
     setError("");
   }
 
-  if (wallet) {
-    return (
-      <div className="rounded-xl border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs text-[var(--vc-text-muted)]">
-              <Wallet className="size-3.5 text-[var(--vc-accent)]" strokeWidth={1.5} aria-hidden="true" />
-              <span className="font-medium text-[var(--vc-text-primary)]">{wallet.label}</span>
-              <span aria-hidden="true">·</span>
-              <span>Stellar Testnet</span>
+  const isCavosBusy = busy === "cavos";
+  const isPasskeyBusy = busy === "passkey";
+  const isUsdcBusy = busy === "usdc";
+  const isFaucetBusy = busy === "faucet";
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {wallet ? (
+        <motion.div
+          key="vc-wallet-connected"
+          initial={{ opacity: 0, y: 6, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -4, scale: 0.99 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="relative overflow-hidden rounded-xl border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] p-4"
+        >
+          {/* One-shot champagne-gold confirmation flash */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0.72 }}
+            animate={{ opacity: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-[#e6c277]/70 ring-inset"
+            style={{
+              background:
+                "radial-gradient(circle at top right, rgba(230, 194, 119, 0.16), transparent 65%)",
+            }}
+          />
+
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-xs text-[var(--vc-text-muted)]">
+                <Wallet
+                  className="size-3.5 text-[var(--vc-accent)]"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+                <span className="font-medium text-[var(--vc-text-primary)]">{wallet.label}</span>
+                <span aria-hidden="true">·</span>
+                <span>Stellar Testnet</span>
+              </div>
+              <div className="mt-1 flex items-center gap-2">
+                <span
+                  data-testid="wallet-address"
+                  className="font-mono text-xs break-all text-[var(--vc-text-primary)]"
+                >
+                  {wallet.address}
+                </span>
+                <a
+                  href={`${STELLAR_EXPERT_TESTNET_URL}/${wallet.address.startsWith("C") ? "contract" : "account"}/${wallet.address}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open wallet on StellarExpert"
+                  className="shrink-0 text-[var(--vc-accent-ink)] hover:opacity-80"
+                >
+                  <ExternalLink className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="mt-1.5 min-h-4">
+                <AnimatePresence mode="wait" initial={false}>
+                  {balances ? (
+                    <motion.p
+                      key="balances-loaded"
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="font-mono text-xs tabular-nums text-[var(--vc-text-secondary)]"
+                    >
+                      {Number(balances.usdc).toFixed(2)} USDC · {Number(balances.xlm).toFixed(2)}{" "}
+                      XLM
+                    </motion.p>
+                  ) : (
+                    <motion.div
+                      key="balances-skeleton"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                      className="flex items-center gap-2"
+                      aria-label="Loading balances"
+                    >
+                      <span className="vc-skeleton-gold inline-block h-4 w-20 rounded-md" />
+                      <span className="vc-skeleton-gold inline-block h-4 w-16 rounded-md" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
-            <div className="mt-1 flex items-center gap-2">
-              <span
-                data-testid="wallet-address"
-                className="font-mono text-xs text-[var(--vc-text-primary)] break-all"
+
+            <div className="flex flex-wrap items-center gap-2">
+              {showUsdcFaucet ? (
+                <button
+                  type="button"
+                  onClick={handleAcquireUsdc}
+                  disabled={busy !== null}
+                  className={`relative inline-flex min-h-11 items-center gap-1.5 overflow-hidden rounded-lg border px-3 text-xs font-medium transition-all duration-200 ${
+                    isUsdcBusy
+                      ? "border-[#e6c277]/55 bg-[#16130d] text-[#f7e7be] shadow-[0_0_24px_rgba(230,194,119,0.18)]"
+                      : "border-[var(--vc-border-strong)] bg-[var(--vc-bg-raised)] text-[var(--vc-text-primary)] hover:bg-[var(--vc-border-hairline)] disabled:opacity-45"
+                  }`}
+                >
+                  {isUsdcBusy ? (
+                    <span
+                      aria-hidden="true"
+                      className="vc-btn-shimmer pointer-events-none absolute inset-0"
+                    />
+                  ) : null}
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {isUsdcBusy ? (
+                      <motion.span
+                        key="usdc-spin"
+                        initial={{ opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.7 }}
+                        transition={{ duration: 0.16 }}
+                        className="relative z-10 inline-flex"
+                      >
+                        <GoldArcSpinner className="size-3.5" />
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="usdc-icon"
+                        initial={{ opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.7 }}
+                        transition={{ duration: 0.16 }}
+                        className="relative z-10 inline-flex"
+                      >
+                        <Sparkles
+                          className="size-3.5 text-[var(--vc-accent)]"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                  <span className="relative z-10">
+                    {isUsdcBusy ? "Getting USDC…" : "Get 10 Testnet USDC"}
+                  </span>
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => refreshBalances(wallet.address)}
+                disabled={refreshing}
+                aria-label="Refresh balances"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] text-[var(--vc-text-secondary)] transition-colors duration-150 hover:bg-[var(--vc-bg-raised)] disabled:opacity-70"
               >
-                {wallet.address}
-              </span>
-              <a
-                href={`${STELLAR_EXPERT_TESTNET_URL}/${wallet.address.startsWith("C") ? "contract" : "account"}/${wallet.address}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open wallet on StellarExpert"
-                className="shrink-0 text-[var(--vc-accent-ink)] hover:opacity-80"
+                <RefreshCw
+                  className={`size-4 ${refreshing ? "animate-spin text-[var(--vc-accent)]" : ""}`}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                type="button"
+                onClick={handleDisconnect}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] px-3 text-xs font-medium text-[var(--vc-text-secondary)] transition-colors duration-150 hover:bg-[var(--vc-bg-raised)] hover:text-[var(--vc-text-primary)]"
               >
-                <ExternalLink className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-              </a>
+                <LogOut className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                Disconnect
+              </button>
             </div>
-            {balances ? (
-              <p className="mt-1 font-mono text-xs tabular-nums text-[var(--vc-text-secondary)]">
-                {Number(balances.usdc).toFixed(2)} USDC · {Number(balances.xlm).toFixed(2)} XLM
-              </p>
-            ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <LiveConnectStrip busy={busy} stageIndex={stageIndex} elapsedMs={elapsedMs} />
+
+          {error ? (
+            <p role="alert" className="mt-2 text-xs text-[var(--vc-negative)]">
+              {error}
+            </p>
+          ) : null}
+        </motion.div>
+      ) : (
+        <motion.div
+          key="vc-wallet-disconnected"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4, scale: 0.99 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-xl border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] p-4"
+        >
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-medium text-[var(--vc-text-primary)]">
+              {purpose === "receiver"
+                ? "Connect a seedless receiving wallet"
+                : purpose === "escrow"
+                  ? "Connect wallet for escrow operations"
+                  : "Connect a Testnet wallet to fund the note"}
+            </p>
+            <p className="text-xs text-[var(--vc-text-secondary)]">
+              {CAVOS_APP_ID
+                ? "No seed phrases or browser extensions required. Cavos hosted sponsorship active."
+                : "Cavos runs in self-funded Testnet mode (no app ID required). Passkey Kit provides WebAuthn smart wallets."}
+            </p>
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="cavos-login-btn"
+              onClick={handleConnectCavos}
+              disabled={busy !== null}
+              className={`relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-lg px-4 text-sm font-semibold transition-all duration-200 ${
+                isCavosBusy
+                  ? "border border-[#e6c277]/55 bg-[#16130d] text-[#f7e7be] shadow-[0_0_24px_rgba(230,194,119,0.18)]"
+                  : "vc-gold-cta disabled:opacity-45"
+              }`}
+            >
+              {isCavosBusy ? (
+                <span
+                  aria-hidden="true"
+                  className="vc-btn-shimmer pointer-events-none absolute inset-0"
+                />
+              ) : null}
+              <AnimatePresence mode="popLayout" initial={false}>
+                {isCavosBusy ? (
+                  <motion.span
+                    key="cavos-spin"
+                    initial={{ opacity: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.16 }}
+                    className="relative z-10 inline-flex"
+                  >
+                    <GoldArcSpinner />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="cavos-icon"
+                    initial={{ opacity: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.16 }}
+                    className="relative z-10 inline-flex"
+                  >
+                    <Wallet className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+              <span className="relative z-10">
+                {isCavosBusy ? "Connecting Cavos…" : "Connect with Cavos"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="passkey-login-btn"
+              onClick={handleConnectPasskey}
+              disabled={busy !== null}
+              className={`relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-lg border px-4 text-sm font-medium transition-all duration-200 ${
+                isPasskeyBusy
+                  ? "border-[#e6c277]/55 bg-[#16130d] text-[#f7e7be] shadow-[0_0_24px_rgba(230,194,119,0.18)]"
+                  : "border-[var(--vc-border-strong)] bg-[var(--vc-bg-surface)] text-[var(--vc-text-primary)] hover:bg-[var(--vc-bg-raised)] disabled:opacity-45"
+              }`}
+            >
+              {isPasskeyBusy ? (
+                <span
+                  aria-hidden="true"
+                  className="vc-btn-shimmer pointer-events-none absolute inset-0"
+                />
+              ) : null}
+              <AnimatePresence mode="popLayout" initial={false}>
+                {isPasskeyBusy ? (
+                  <motion.span
+                    key="passkey-spin"
+                    initial={{ opacity: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.16 }}
+                    className="relative z-10 inline-flex"
+                  >
+                    <GoldArcSpinner />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="passkey-icon"
+                    initial={{ opacity: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.16 }}
+                    className="relative z-10 inline-flex"
+                  >
+                    <Fingerprint
+                      className="size-4 text-[var(--vc-text-secondary)]"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+              <span className="relative z-10">
+                {isPasskeyBusy ? "Opening passkey…" : "Connect with Passkey"}
+              </span>
+            </button>
+
             {showUsdcFaucet ? (
               <button
                 type="button"
                 onClick={handleAcquireUsdc}
                 disabled={busy !== null}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--vc-border-strong)] bg-[var(--vc-bg-raised)] px-3 text-xs font-medium text-[var(--vc-text-primary)] transition-colors duration-150 hover:bg-[var(--vc-border-hairline)] disabled:opacity-50"
+                className={`relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-lg border px-3.5 text-sm font-medium transition-all duration-200 ${
+                  isUsdcBusy
+                    ? "border-[#e6c277]/55 bg-[#16130d] text-[#f7e7be] shadow-[0_0_24px_rgba(230,194,119,0.18)]"
+                    : "border-[var(--vc-border-hairline)] bg-[var(--vc-bg-raised)] text-[var(--vc-text-primary)] hover:border-[var(--vc-border-strong)] disabled:opacity-45"
+                }`}
               >
-                <Sparkles className="size-3.5 text-[var(--vc-accent)]" strokeWidth={1.5} aria-hidden="true" />
-                {busy === "usdc" ? "Getting USDC…" : "Get 10 Testnet USDC"}
+                {isUsdcBusy ? (
+                  <span
+                    aria-hidden="true"
+                    className="vc-btn-shimmer pointer-events-none absolute inset-0"
+                  />
+                ) : null}
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {isUsdcBusy ? (
+                    <motion.span
+                      key="faucet-usdc-spin"
+                      initial={{ opacity: 0, scale: 0.7 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.7 }}
+                      transition={{ duration: 0.16 }}
+                      className="relative z-10 inline-flex"
+                    >
+                      <GoldArcSpinner />
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="faucet-usdc-icon"
+                      initial={{ opacity: 0, scale: 0.7 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.7 }}
+                      transition={{ duration: 0.16 }}
+                      className="relative z-10 inline-flex"
+                    >
+                      <Sparkles
+                        className="size-4 text-[var(--vc-accent)]"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+                <span className="relative z-10">
+                  {isUsdcBusy ? "Preparing 10 USDC…" : "Quick Testnet wallet + 10 USDC"}
+                </span>
               </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => refreshBalances(wallet.address)}
-              aria-label="Refresh balances"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] text-[var(--vc-text-secondary)] transition-colors duration-150 hover:bg-[var(--vc-bg-raised)]"
-            >
-              <RefreshCw className="size-4" strokeWidth={1.5} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={handleDisconnect}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] px-3 text-xs font-medium text-[var(--vc-text-secondary)] transition-colors duration-150 hover:bg-[var(--vc-bg-raised)] hover:text-[var(--vc-text-primary)]"
-            >
-              <LogOut className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-              Disconnect
-            </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleQuickTestnetSession}
+                disabled={busy !== null}
+                className={`relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-lg border px-3.5 text-sm font-medium transition-all duration-200 ${
+                  isFaucetBusy
+                    ? "border-[#e6c277]/55 bg-[#16130d] text-[#f7e7be] shadow-[0_0_24px_rgba(230,194,119,0.18)]"
+                    : "border-[var(--vc-border-hairline)] bg-[var(--vc-bg-raised)] text-[var(--vc-text-primary)] hover:border-[var(--vc-border-strong)] disabled:opacity-45"
+                }`}
+              >
+                {isFaucetBusy ? (
+                  <span
+                    aria-hidden="true"
+                    className="vc-btn-shimmer pointer-events-none absolute inset-0"
+                  />
+                ) : null}
+                {isFaucetBusy ? (
+                  <span className="relative z-10 inline-flex">
+                    <GoldArcSpinner />
+                  </span>
+                ) : null}
+                <span className="relative z-10">
+                  {isFaucetBusy ? "Funding…" : "Quick Testnet session"}
+                </span>
+              </button>
+            )}
           </div>
-        </div>
-        {error ? (
-          <p role="alert" className="mt-2 text-xs text-[var(--vc-negative)]">
-            {error}
-          </p>
-        ) : null}
-      </div>
-    );
-  }
 
-  return (
-    <div className="space-y-3 rounded-xl border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-surface)] p-4">
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-[var(--vc-text-primary)]">
-          {purpose === "receiver"
-            ? "Connect a seedless receiving wallet"
-            : purpose === "escrow"
-              ? "Connect wallet for escrow operations"
-              : "Connect a Testnet wallet to fund the note"}
-        </p>
-        <p className="text-xs text-[var(--vc-text-secondary)]">
-          {CAVOS_APP_ID
-            ? "No seed phrases or browser extensions required. Cavos hosted sponsorship active."
-            : "Cavos runs in self-funded Testnet mode (no app ID required). Passkey Kit provides WebAuthn smart wallets."}
-        </p>
-      </div>
+          <LiveConnectStrip busy={busy} stageIndex={stageIndex} elapsedMs={elapsedMs} />
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          data-testid="cavos-login-btn"
-          onClick={handleConnectCavos}
-          disabled={busy !== null}
-          className="vc-gold-cta inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:opacity-50"
-        >
-          <Wallet className="size-4" strokeWidth={1.5} aria-hidden="true" />
-          {busy === "cavos" ? "Connecting Cavos…" : "Connect with Cavos"}
-        </button>
-
-        <button
-          type="button"
-          data-testid="passkey-login-btn"
-          onClick={handleConnectPasskey}
-          disabled={busy !== null}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--vc-border-strong)] bg-[var(--vc-bg-surface)] px-4 text-sm font-medium text-[var(--vc-text-primary)] transition-colors duration-150 hover:bg-[var(--vc-bg-raised)] disabled:opacity-50"
-        >
-          <Fingerprint className="size-4 text-[var(--vc-text-secondary)]" strokeWidth={1.5} aria-hidden="true" />
-          {busy === "passkey" ? "Opening passkey…" : "Connect with Passkey"}
-        </button>
-
-        {showUsdcFaucet ? (
-          <button
-            type="button"
-            onClick={handleAcquireUsdc}
-            disabled={busy !== null}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-raised)] px-3.5 text-sm font-medium text-[var(--vc-text-primary)] transition-colors duration-150 hover:border-[var(--vc-border-strong)] disabled:opacity-50"
-          >
-            <Sparkles className="size-4 text-[var(--vc-accent)]" strokeWidth={1.5} aria-hidden="true" />
-            {busy === "usdc" ? "Preparing 10 USDC…" : "Quick Testnet wallet + 10 USDC"}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleQuickTestnetSession}
-            disabled={busy !== null}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--vc-border-hairline)] bg-[var(--vc-bg-raised)] px-3.5 text-sm font-medium text-[var(--vc-text-primary)] transition-colors duration-150 hover:border-[var(--vc-border-strong)] disabled:opacity-50"
-          >
-            {busy === "faucet" ? "Funding…" : "Quick Testnet session"}
-          </button>
-        )}
-      </div>
-
-      {error ? (
-        <p role="alert" className="text-xs text-[var(--vc-negative)]">
-          {error}
-        </p>
-      ) : null}
-    </div>
+          {error ? (
+            <p role="alert" className="mt-3 text-xs text-[var(--vc-negative)]">
+              {error}
+            </p>
+          ) : null}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
