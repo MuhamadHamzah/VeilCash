@@ -3,6 +3,7 @@ import { Instrument_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "../components/Footer";
 import { NavBar } from "../components/NavBar";
+import { WelcomePreloader } from "../components/WelcomePreloader";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${instrumentSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-dvh flex flex-col">
+        <WelcomePreloader />
         <NavBar />
 
         <main className="flex-1">{children}</main>
