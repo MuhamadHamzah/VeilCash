@@ -13,6 +13,7 @@ import type { VaultSigner } from "../../lib/stellar/vault";
 
 export default function EscrowPage() {
   const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
+  const [balanceTick, setBalanceTick] = useState(0);
   const [escrowId, setEscrowId] = useState("");
   const [approver, setApprover] = useState("");
 
@@ -96,6 +97,7 @@ export default function EscrowPage() {
       });
       setLastTxHash(rec.txHash ?? "");
       setLookupId(cleanId);
+      setBalanceTick((n) => n + 1);
       setStatusMessage("Escrow initialized.");
       await runInspect(cleanId);
     } catch (err) {
@@ -133,6 +135,7 @@ export default function EscrowPage() {
         res = await client.releaseFunds(signer, id);
       }
       setLastTxHash(res.txHash);
+      setBalanceTick((n) => n + 1);
       setStatusMessage(`Escrow ${action} confirmed on Stellar Testnet.`);
       await runInspect(id);
     } catch (err) {
@@ -182,6 +185,7 @@ export default function EscrowPage() {
           showUsdcFaucet
           defaultSessionRole="sender"
           purpose="escrow"
+          refreshTrigger={balanceTick}
           onStatusMessage={setStatusMessage}
         />
 

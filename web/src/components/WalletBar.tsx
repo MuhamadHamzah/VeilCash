@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
@@ -43,6 +43,7 @@ export interface WalletBarProps {
   defaultSessionRole?: "sender" | "receiver";
   purpose?: "sender" | "receiver" | "escrow";
   onStatusMessage?: (msg: string) => void;
+  refreshTrigger?: number;
 }
 
 type BusyKind = "cavos" | "passkey" | "faucet" | "usdc";
@@ -213,13 +214,17 @@ export function WalletBar({
   defaultSessionRole = "sender",
   purpose = "sender",
   onStatusMessage,
+  refreshTrigger = 0,
 }: WalletBarProps) {
   const [busy, setBusy] = useState<BusyKind | null>(null);
   const [stageIndex, setStageIndex] = useState<0 | 1 | 2>(0);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [balancePulse, setBalancePulse] = useState(false);
   const [error, setError] = useState<string>("");
   const [balances, setBalances] = useState<WalletBalances | null>(null);
+  const prevBalancesRef = useRef<string | null>(null);
+  const pulseTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!busy) return;
@@ -232,30 +237,79 @@ export function WalletBar({
     };
   }, [busy]);
 
-  const refreshBalances = useCallback(async (addr: string) => {
-    setRefreshing(true);
-    try {
-      const next = await getBalances(addr);
-      setBalances(next);
-    } finally {
-      setRefreshing(false);
+  useEffect(() => {
+    return () => {
+      if (pulseTimerRef.current !== null) {
+        window.clearTimeout(pulseTimerRef.current);
+      }
+    };
+  }, []);
+
+  const applyBalances = useCallback((next: WalletBalances) => {
+    const key = `${Number(next.usdc).toFixed(2)}:${Number(next.xlm).toFixed(2)}`;
+    const prev = prevBalancesRef.current;
+    prevBalancesRef.current = key;
+    setBalances(next);
+    if (prev !== null && prev !== key) {
+      setBalancePulse(true);
+      if (pulseTimerRef.current !== null) {
+        window.clearTimeout(pulseTimerRef.current);
+      }
+      pulseTimerRef.current = window.setTimeout(() => {
+        setBalancePulse(false);
+      }, 900);
     }
   }, []);
 
+  const refreshBalances = useCallback(
+    async (addr: string) => {
+      setRefreshing(true);
+      try {
+        const next = await getBalances(addr);
+        applyBalances(next);
+      } finally {
+        setRefreshing(false);
+      }
+    },
+    [applyBalances],
+  );
+
   useEffect(() => {
-    if (!wallet?.address) return;
+    if (!wallet?.address) {
+      prevBalancesRef.current = null;
+      return;
+    }
+    const addr = wallet.address;
     let active = true;
-    getBalances(wallet.address)
-      .then((next) => {
-        if (active) setBalances(next);
-      })
-      .catch(() => {
-        // Ignore transient Horizon polling errors
-      });
+    const syncOnce = () => {
+      getBalances(addr)
+        .then((next) => {
+          if (active) applyBalances(next);
+        })
+        .catch(() => {
+          // Ignore transient Horizon polling errors
+        });
+    };
+
+    syncOnce();
+
+    // Follow-up sync shortly after tx confirmation so Horizon ledger indexing catches up
+    const followUpTimer =
+      refreshTrigger > 0 ? window.setTimeout(syncOnce, 2500) : null;
+
+    // Lightweight real-time polling while tab is visible
+    const pollInterval = window.setInterval(() => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        syncOnce();
+      }
+    }, 5000);
+
     return () => {
       active = false;
+      if (followUpTimer !== null) window.clearTimeout(followUpTimer);
+      window.clearInterval(pollInterval);
     };
-  }, [wallet?.address]);
+  }, [wallet?.address, refreshTrigger, applyBalances]);
 
   function startBusy(kind: BusyKind) {
     setElapsedMs(0);
@@ -437,6 +491,14 @@ export function WalletBar({
                 <span className="font-medium text-[var(--vc-text-primary)]">{wallet.label}</span>
                 <span aria-hidden="true">·</span>
                 <span>Stellar Testnet</span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-400">
+                  <span className="relative inline-flex size-1.5" aria-hidden="true">
+                    <span className="vc-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400/75" />
+                    <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+                  </span>
+                  Live
+                </span>
               </div>
               <div className="mt-1 flex items-center gap-2">
                 <span
@@ -465,7 +527,11 @@ export function WalletBar({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="font-mono text-xs tabular-nums text-[var(--vc-text-secondary)]"
+                      className={`inline-block rounded px-1 -mx-1 font-mono text-xs tabular-nums transition-colors duration-300 ${
+                        balancePulse
+                          ? "bg-[#e6c277]/18 text-[#f7e7be]"
+                          : "text-[var(--vc-text-secondary)]"
+                      }`}
                     >
                       {Number(balances.usdc).toFixed(2)} USDC · {Number(balances.xlm).toFixed(2)}{" "}
                       XLM

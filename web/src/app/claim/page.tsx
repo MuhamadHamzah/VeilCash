@@ -32,6 +32,7 @@ export default function ClaimNotePage() {
 
   const [selectedSlot, setSelectedSlot] = useState("0");
   const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
+  const [balanceTick, setBalanceTick] = useState(0);
   const [statusMessage, setStatusMessage] = useState("");
   const [claiming, setClaiming] = useState(false);
   const [claimError, setClaimError] = useState("");
@@ -92,6 +93,40 @@ export default function ClaimNotePage() {
     return () => window.clearTimeout(timer);
   }, [runInspect]);
 
+  useEffect(() => {
+    const trimmed = noteInput.trim();
+    if (!trimmed || !noteStatus?.onChain || noteStatus.remaining <= 0 || claiming) {
+      return;
+    }
+    let active = true;
+    const poll = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") {
+        return;
+      }
+      inspectNote(trimmed)
+        .then((next) => {
+          if (!active) return;
+          if (
+            next.remaining !== noteStatus.remaining ||
+            next.onChain !== noteStatus.onChain ||
+            next.nextClaimIndex !== noteStatus.nextClaimIndex
+          ) {
+            setNoteStatus(next);
+            if (next.nextClaimIndex !== null) {
+              setSelectedSlot(String(next.nextClaimIndex));
+            }
+          }
+        })
+        .catch(() => {
+          // Ignore transient RPC polling errors
+        });
+    }, 6000);
+    return () => {
+      active = false;
+      window.clearInterval(poll);
+    };
+  }, [noteInput, noteStatus, claiming]);
+
   async function handleClaim() {
     setClaimError("");
     if (!noteStatus) {
@@ -138,6 +173,7 @@ export default function ClaimNotePage() {
         slot,
       );
       setResult(claimed);
+      setBalanceTick((n) => n + 1);
       setStatusMessage("USDC settled on Stellar Testnet with zero sender link.");
       await runInspect(noteInput.trim());
     } catch (err) {
@@ -284,6 +320,7 @@ export default function ClaimNotePage() {
           onChange={setWallet}
           defaultSessionRole="receiver"
           purpose="receiver"
+          refreshTrigger={balanceTick}
           onStatusMessage={setStatusMessage}
         />
 

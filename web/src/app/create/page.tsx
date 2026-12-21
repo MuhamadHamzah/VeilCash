@@ -46,6 +46,7 @@ export default function CreateNotePage() {
 
   const [memo, setMemo] = useState("");
   const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
+  const [balanceTick, setBalanceTick] = useState(0);
   const [statusMessage, setStatusMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
@@ -179,6 +180,7 @@ export default function CreateNotePage() {
         (step) => setStatusMessage(step),
       );
       setCreated(result);
+      setBalanceTick((n) => n + 1);
       setStatusMessage("Bearer note minted on Stellar Testnet.");
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Failed to create cash note.");
@@ -214,6 +216,7 @@ export default function CreateNotePage() {
             showUsdcFaucet
             defaultSessionRole="sender"
             purpose="sender"
+            refreshTrigger={balanceTick}
             onStatusMessage={setStatusMessage}
           />
 
