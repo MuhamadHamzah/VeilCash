@@ -4,6 +4,20 @@
 
 Built for the **Build Your Bridge: Hackathon** (`Build your Bridge` track).
 
+- **Live Demo:** https://veilcash.pro
+- **Repository:** https://github.com/MuhamadHamzah/VeilCash
+
+### 1-Minute Judge Tour (Zero Setup)
+1. **Create Cash Note (`/create/`):** Click **Quick Testnet wallet + 10 USDC** (auto-funded via Friendbot and swapped on Stellar Testnet DEX), pick **1-on-1 voucher** or **Multi-claim drop**, toggle optional **Reflector FX** (`TRY`/`EUR`/`IDR`/`CLP`/`USD`) or **Escrow**, then mint a bearer banknote card + `#` claim link & QR.
+2. **Claim Privately (`/claim/`):** Open the claim link in an Incognito tab, connect a fresh receiver (**Cavos**, **Passkey Kit**, or **Quick Testnet session**), generate a real **BN254 Groth16 proof** in the browser, and settle USDC with zero sender-to-receiver link on StellarExpert.
+3. **Verify Compliance Receipt (`/verify/`):** Paste the issued **Selective Disclosure Compliance Receipt JSON** and run offline or on-chain verification against `veilcash_vault`.
+4. **Milestone Escrow (`/escrow/`):** Inspect the verified 5-step Testnet escrow lifecycle or create and release a new milestone escrow.
+
+### Honest Limits & Mainnet Roadmap
+- **Testnet only:** Do not use real funds. Deployed smart contracts and the single-contributor Groth16 `.zkey` setup are unaudited hackathon prototypes.
+- **Escrow binding:** `escrowTag` (`sha256_248(escrowId)`) binds escrow metadata cryptographically into the ZK commitment, `DepositEvent`, and `ClaimEvent`; on-chain claim locking inside `veilcash_vault` is planned for the Mainnet version.
+- **Mainnet path:** Multi-party Phase 2 trusted setup ceremony, third-party Soroban & circuit audit, hosted Cavos sponsorship configuration, and production compliance tooling.
+
 ---
 
 ## 1. Problem & Solution
@@ -30,7 +44,7 @@ flowchart LR
     Z -->|"5. Unlinked relayer submits proof + nullifier"| V
     V -->|"6. Pairing check OK, mark nullifier spent, transfer USDC"| R
     V -->|"7. ClaimEvent (zero sender address)"| C["Compliance Receipt JSON"]
-    S -.->|"Optional escrowTag lock"| E["veilcash_escrow / Trustless Work"]
+    S -.->|"Optional escrowTag ZK metadata"| E["veilcash_escrow / Trustless Work"]
     F["Reflector SEP-40 Oracle"] -.->|"Live TRY / EUR / IDR / CLP / USD"| S
 ```
 
@@ -59,7 +73,7 @@ flowchart LR
 | **ZK on Soroban** (`bn254` + `soroban-poseidon`) | Native on-chain Groth16 verification, depth-16 Poseidon Merkle tree, nullifier registry, and browser proving | `circuits/veilcash_note.circom`, `contracts/veilcash_vault/src/lib.rs`, `web/src/lib/zk/` |
 | **Cavos** (with **Passkey Kit** fallback) | Seedless receiver & sender onboarding without seed phrases or browser extensions | `web/src/lib/stellar/cavos.ts`, `web/src/lib/stellar/passkey.ts`, `web/src/components/WalletBar.tsx` |
 | **Reflector Oracle (SEP-40)** | Live local-currency reference and value-lock quotes for **TRY, EUR, IDR, CLP, and USD** (Testnet Forex Pulse + CEX/DEX + Mainnet Forex fallback) | `web/src/lib/reflector/oracle.ts`, `contracts/veilcash_vault/src/lib.rs` (`get_oracle_price`) |
-| **Trustless Work Escrow** | Optional milestone-gated escrow lock bound into the note's ZK `escrowTag` (uses Trustless Work Dev API when `NEXT_PUBLIC_TW_API_KEY` is set, or direct `veilcash_escrow` Soroban contract on Testnet) | `contracts/veilcash_escrow/src/lib.rs`, `web/src/lib/escrow/trustless-work.ts`, `web/src/app/escrow/page.tsx` |
+| **Trustless Work Escrow** | Optional milestone-gated escrow paired via cryptographic ZK audit/metadata binding (`escrowTag` = `sha256_248(escrowId)` in `NoteMetadata`, `DepositEvent`, and `ClaimEvent`, without on-chain claim locking in `veilcash_vault`; uses Trustless Work Dev API when `NEXT_PUBLIC_TW_API_KEY` is set, or direct `veilcash_escrow` Soroban contract on Testnet) | `contracts/veilcash_escrow/src/lib.rs`, `web/src/lib/escrow/trustless-work.ts`, `web/src/app/escrow/page.tsx` |
 
 ---
 
@@ -94,7 +108,7 @@ All deployments and transactions below are real, executed on **Stellar Testnet**
 
 ```text
 C:\DATA\VeilCash
-├── circuits/              # Circom 2.1.6 BN254 Groth16 circuit, proving keys, tests
+├── circuits/              # Circom 2.2.3 (pragma circom 2.1.6) BN254 Groth16 circuit, proving keys, tests
 ├── contracts/
 │   ├── veilcash_vault/    # Soroban Groth16 ZK vault + depth-16 Poseidon Merkle tree
 │   └── veilcash_escrow/   # Direct Soroban single-release milestone escrow

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -45,6 +45,14 @@ function requireLiveContext(): { webUrl: string; cfg: VeilCashE2EConfig } {
   const cfg = getConfig();
   expect(cfg.webUrl, "Live mode requires VEILCASH_WEB_URL or built web/out").toBeTruthy();
   return { webUrl: cfg.webUrl!, cfg };
+}
+
+async function dismissPreloaderIfVisible(page: Page): Promise<void> {
+  const preloader = page.getByRole("status", { name: "Loading VeilCash" });
+  if (await preloader.isVisible().catch(() => false)) {
+    await page.keyboard.press("Escape").catch(() => {});
+    await expect(preloader).toBeHidden({ timeout: 5_000 }).catch(() => {});
+  }
 }
 
 test.describe("F04: Seedless Onboarding (Cavos & Passkey Kit)", { tag: ["@tier1", "@f04"] }, () => {
@@ -142,25 +150,21 @@ test.describe("F04: Seedless Onboarding (Cavos & Passkey Kit)", { tag: ["@tier1"
       return;
     }
 
+    test.setTimeout(120_000);
     const { webUrl } = requireLiveContext();
     const sentinels = attachErrorSentinels(page);
     const cleanupAuth = await enableVirtualAuthenticator(page);
     try {
       const noteUrl = buildNoteLink(webUrl, makeSampleNote());
       await gotoRoute(page, webUrl, `/claim${new URL(noteUrl).hash}`);
+      await dismissPreloaderIfVisible(page);
 
-      const passkeyBtn = page
-        .getByRole("button", { name: /passkey|biometric|create passkey/i })
-        .or(page.getByTestId("passkey-login-btn"))
-        .first();
+      const passkeyBtn = page.getByTestId("passkey-login-btn");
       await expect(passkeyBtn).toBeVisible();
       await passkeyBtn.click();
 
-      const addrBadge = page
-        .getByTestId("wallet-address")
-        .or(page.getByText(/\b[GC][A-Z2-7]{10,}/))
-        .first();
-      await expect(addrBadge).toBeVisible({ timeout: 30_000 });
+      const addrBadge = page.getByTestId("wallet-address");
+      await expect(addrBadge).toBeVisible({ timeout: 60_000 });
       sentinels.assertNoErrors();
     } finally {
       await cleanupAuth();
@@ -179,24 +183,20 @@ test.describe("F04: Seedless Onboarding (Cavos & Passkey Kit)", { tag: ["@tier1"
       return;
     }
 
+    test.setTimeout(120_000);
     const { webUrl } = requireLiveContext();
     const sentinels = attachErrorSentinels(page);
     const cleanupAuth = await enableVirtualAuthenticator(page);
     try {
       await gotoRoute(page, webUrl, `/claim${new URL(buildNoteLink(webUrl, makeSampleNote())).hash}`);
+      await dismissPreloaderIfVisible(page);
 
-      const cavosBtn = page
-        .getByRole("button", { name: /cavos|1-click|instant wallet|seedless/i })
-        .or(page.getByTestId("cavos-login-btn"))
-        .first();
+      const cavosBtn = page.getByTestId("cavos-login-btn");
       await expect(cavosBtn).toBeVisible();
       await cavosBtn.click();
 
-      const addrBadge = page
-        .getByTestId("wallet-address")
-        .or(page.getByText(/\b[GC][A-Z2-7]{10,}/))
-        .first();
-      await expect(addrBadge).toBeVisible({ timeout: 30_000 });
+      const addrBadge = page.getByTestId("wallet-address");
+      await expect(addrBadge).toBeVisible({ timeout: 60_000 });
       sentinels.assertNoErrors();
     } finally {
       await cleanupAuth();
@@ -269,31 +269,28 @@ test.describe("F04: Seedless Onboarding (Cavos & Passkey Kit)", { tag: ["@tier1"
       return;
     }
 
+    test.setTimeout(120_000);
     const { webUrl } = requireLiveContext();
     const sentinels = attachErrorSentinels(page);
     const cleanupAuth = await enableVirtualAuthenticator(page);
     try {
       const noteUrl = buildNoteLink(webUrl, makeSampleNote());
       await gotoRoute(page, webUrl, `/claim${new URL(noteUrl).hash}`);
+      await dismissPreloaderIfVisible(page);
 
-      const passkeyBtn = page
-        .getByRole("button", { name: /passkey|biometric|create passkey|sign in/i })
-        .or(page.getByTestId("passkey-login-btn"))
-        .first();
+      const passkeyBtn = page.getByTestId("passkey-login-btn");
       await passkeyBtn.click();
 
-      const addrBadge = page
-        .getByTestId("wallet-address")
-        .or(page.getByText(/\b[GC][A-Z2-7]{10,}/))
-        .first();
-      await expect(addrBadge).toBeVisible({ timeout: 30_000 });
+      const addrBadge = page.getByTestId("wallet-address");
+      await expect(addrBadge).toBeVisible({ timeout: 60_000 });
 
       await page.reload({ waitUntil: "load" });
+      await dismissPreloaderIfVisible(page);
 
       const reconnectVisible = await addrBadge.isVisible().catch(() => false);
       if (!reconnectVisible) {
         await passkeyBtn.click();
-        await expect(addrBadge).toBeVisible({ timeout: 30_000 });
+        await expect(addrBadge).toBeVisible({ timeout: 60_000 });
       }
       sentinels.assertNoErrors();
     } finally {

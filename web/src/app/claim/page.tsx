@@ -17,7 +17,11 @@ import { ensureFunded, ensureUsdcTrustline, loadSession } from "../../lib/sessio
 import { STELLAR_EXPERT_TESTNET_URL } from "../../lib/stellar/constants";
 import type { VaultSigner } from "../../lib/stellar/vault";
 import { frToHex } from "../../lib/zk/field";
-import { decodeNoteLink, type DecodedNotePayload } from "../../lib/zk/note-link";
+import {
+  decodeNoteLink,
+  hasSensitiveNoteQueryParams,
+  type DecodedNotePayload,
+} from "../../lib/zk/note-link";
 
 export default function ClaimNotePage() {
   const [noteInput, setNoteInput] = useState("");
@@ -72,10 +76,15 @@ export default function ClaimNotePage() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !window.location.hash || window.location.hash.length <= 1) {
+    if (typeof window === "undefined") {
       return;
     }
-    const fullUrl = `${window.location.origin}${window.location.pathname}${window.location.hash}`;
+    const hasSensitiveQuery = hasSensitiveNoteQueryParams(window.location.search);
+    const hasHash = window.location.hash.length > 1;
+    if (!hasHash && !hasSensitiveQuery) {
+      return;
+    }
+    const fullUrl = window.location.href;
     const timer = window.setTimeout(() => {
       setNoteInput(fullUrl);
       void runInspect(fullUrl);

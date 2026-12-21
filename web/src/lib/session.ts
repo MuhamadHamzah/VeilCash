@@ -6,15 +6,23 @@ import {
   Horizon,
   Keypair,
   Operation,
+  StrKey,
   TransactionBuilder,
 } from "@stellar/stellar-sdk";
+import { stroopsToUsdc } from "./notes";
 import {
   STELLAR_TESTNET_HORIZON_URL,
   STELLAR_TESTNET_NETWORK_PASSPHRASE,
   TESTNET_USDC_ASSET_CODE,
   TESTNET_USDC_ASSET_ISSUER,
 } from "./stellar/constants";
-import { fundWithFriendbot, getUsdcHorizonBalance, getXlmBalance } from "./stellar/friendbot";
+import {
+  accountExistsOnSoroban,
+  fundWithFriendbot,
+  getUsdcHorizonBalance,
+  getUsdcSacBalanceStroops,
+  getXlmBalance,
+} from "./stellar/friendbot";
 import type { VaultSigner } from "./stellar/vault";
 
 /**
@@ -84,7 +92,16 @@ export async function ensureFunded(wallet: SessionWallet): Promise<void> {
 }
 
 export async function hasUsdcTrustline(address: string): Promise<boolean> {
+  if (StrKey.isValidContract(address)) {
+    return true;
+  }
+  if (!StrKey.isValidEd25519PublicKey(address)) {
+    return false;
+  }
   try {
+    if (!(await accountExistsOnSoroban(address))) {
+      return false;
+    }
     const acc = await horizon().loadAccount(address);
     return acc.balances.some(
       (b) =>
@@ -167,7 +184,21 @@ export interface WalletBalances {
 }
 
 export async function getBalances(address: string): Promise<WalletBalances> {
+  if (StrKey.isValidContract(address)) {
+    try {
+      const stroops = await getUsdcSacBalanceStroops(address);
+      return { xlm: "0", usdc: stroopsToUsdc(stroops, 7), exists: true };
+    } catch {
+      return { xlm: "0", usdc: "0", exists: false };
+    }
+  }
+  if (!StrKey.isValidEd25519PublicKey(address)) {
+    return { xlm: "0", usdc: "0", exists: false };
+  }
   try {
+    if (!(await accountExistsOnSoroban(address))) {
+      return { xlm: "0", usdc: "0", exists: false };
+    }
     const [xlm, usdc] = await Promise.all([getXlmBalance(address), getUsdcHorizonBalance(address)]);
     return { xlm, usdc, exists: true };
   } catch {

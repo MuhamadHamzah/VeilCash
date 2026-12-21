@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -61,6 +61,24 @@ function requireLiveContext(): { webUrl: string; cfg: VeilCashE2EConfig } {
   const cfg = getConfig();
   expect(cfg.webUrl, "Live mode requires VEILCASH_WEB_URL or built web/out").toBeTruthy();
   return { webUrl: cfg.webUrl!, cfg };
+}
+
+async function dismissPreloaderIfVisible(page: Page): Promise<void> {
+  const preloader = page.getByRole("status", { name: "Loading VeilCash" });
+  if (await preloader.isVisible().catch(() => false)) {
+    await page.keyboard.press("Escape").catch(() => {});
+    await expect(preloader).toBeHidden({ timeout: 5_000 }).catch(() => {});
+  }
+}
+
+async function connectQuickUsdcWallet(page: Page): Promise<string> {
+  await dismissPreloaderIfVisible(page);
+  const faucetBtn = page.getByRole("button", { name: "Quick Testnet wallet + 10 USDC" });
+  await expect(faucetBtn).toBeVisible({ timeout: 15_000 });
+  await faucetBtn.click();
+  const addrEl = page.getByTestId("wallet-address");
+  await expect(addrEl).toBeVisible({ timeout: 60_000 });
+  return ((await addrEl.textContent()) ?? "").trim();
 }
 
 test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1", "@f05"] }, () => {
@@ -185,7 +203,7 @@ test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1
       return;
     }
 
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const { webUrl, cfg } = requireLiveContext();
     expect(hasDeployedContracts(cfg), "Live ZK claim requires deployed vaultContractId").toBe(true);
 
@@ -203,30 +221,16 @@ test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1
     try {
       // Create a funded voucher first on /create to obtain a real deposited #note link
       await gotoRoute(page, webUrl, "/create");
-      const amountInput = page
-        .getByLabel(/amount|usdc/i)
-        .or(page.getByPlaceholder(/amount|usdc|10/i))
-        .or(page.getByTestId("amount-input"))
-        .first();
+      await connectQuickUsdcWallet(page);
+
+      const amountInput = page.getByTestId("amount-input");
       await amountInput.fill("1");
-      const submitCreate = page
-        .getByRole("button", { name: /create|mint|deposit|generate/i })
-        .or(page.getByTestId("create-note-submit"))
-        .first();
+      const submitCreate = page.getByTestId("create-note-submit");
       await submitCreate.click();
 
-      const linkOutput = page
-        .getByTestId("claim-link-output")
-        .or(page.locator('input[value*="#"], a[href*="#"], code:has-text("#")'))
-        .first();
+      const linkOutput = page.getByTestId("claim-link-output");
       await expect(linkOutput).toBeVisible({ timeout: 90_000 });
-      const tagName = await linkOutput.evaluate((el) => el.tagName.toLowerCase());
-      const rawLink =
-        tagName === "input"
-          ? await linkOutput.inputValue()
-          : tagName === "a"
-            ? ((await linkOutput.getAttribute("href")) ?? "")
-            : ((await linkOutput.textContent()) ?? "").trim();
+      const rawLink = await linkOutput.inputValue();
 
       const createdUrl = new URL(rawLink, webUrl);
       const parsed = parseNoteLink(createdUrl.toString());
@@ -238,23 +242,17 @@ test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1
       });
 
       await gotoRoute(page, webUrl, `/claim${createdUrl.hash}`);
-      const loginBtn = page
-        .getByRole("button", { name: /passkey|cavos|seedless|sign in|connect/i })
-        .first();
-      if (await loginBtn.isVisible().catch(() => false)) {
-        await loginBtn.click();
-      }
+      await dismissPreloaderIfVisible(page);
+      const loginBtn = page.getByTestId("cavos-login-btn");
+      await expect(loginBtn).toBeVisible({ timeout: 15_000 });
+      await loginBtn.click();
+      await expect(page.getByTestId("wallet-address")).toBeVisible({ timeout: 60_000 });
 
-      const claimBtn = page
-        .getByRole("button", { name: /claim|prove|withdraw|settle/i })
-        .or(page.getByTestId("claim-submit-btn"))
-        .first();
-      await expect(claimBtn).toBeVisible({ timeout: 30_000 });
+      const claimBtn = page.getByTestId("claim-submit-btn");
+      await expect(claimBtn).toBeEnabled({ timeout: 60_000 });
       await claimBtn.click();
 
-      await expect(
-        page.getByText(/claimed|settled|proof verified|compliance receipt/i).first(),
-      ).toBeVisible({ timeout: 90_000 });
+      await expect(page.getByTestId("compliance-receipt-card")).toBeVisible({ timeout: 120_000 });
       expect(leakedUrls).toEqual([]);
 
       sentinels.assertNoErrors();
@@ -291,7 +289,7 @@ test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1
       return;
     }
 
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const { webUrl, cfg } = requireLiveContext();
     expect(hasDeployedContracts(cfg), "Live settlement requires deployed vaultContractId").toBe(
       true,
@@ -301,57 +299,30 @@ test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1
     const cleanupAuth = await enableVirtualAuthenticator(page);
     try {
       await gotoRoute(page, webUrl, "/create");
-      const amountInput = page
-        .getByLabel(/amount|usdc/i)
-        .or(page.getByPlaceholder(/amount|usdc|10/i))
-        .or(page.getByTestId("amount-input"))
-        .first();
+      const senderAddrText = await connectQuickUsdcWallet(page);
+
+      const amountInput = page.getByTestId("amount-input");
       await amountInput.fill("1");
 
-      const submitCreate = page
-        .getByRole("button", { name: /create|mint|deposit|generate/i })
-        .or(page.getByTestId("create-note-submit"))
-        .first();
+      const submitCreate = page.getByTestId("create-note-submit");
       await submitCreate.click();
 
-      const senderAddrText = await page
-        .getByTestId("wallet-address")
-        .or(page.getByText(/\b[GC][A-Z2-7]{20,}/))
-        .first()
-        .textContent()
-        .catch(() => null);
-
-      const linkOutput = page
-        .getByTestId("claim-link-output")
-        .or(page.locator('input[value*="#"], a[href*="#"], code:has-text("#")'))
-        .first();
+      const linkOutput = page.getByTestId("claim-link-output");
       await expect(linkOutput).toBeVisible({ timeout: 90_000 });
-
-      const tagName = await linkOutput.evaluate((el) => el.tagName.toLowerCase());
-      const rawLink =
-        tagName === "input"
-          ? await linkOutput.inputValue()
-          : tagName === "a"
-            ? ((await linkOutput.getAttribute("href")) ?? "")
-            : ((await linkOutput.textContent()) ?? "").trim();
+      const rawLink = await linkOutput.inputValue();
 
       await gotoRoute(page, webUrl, `/claim${new URL(rawLink, webUrl).hash}`);
-      const loginBtn = page
-        .getByRole("button", { name: /passkey|cavos|seedless|sign in|connect/i })
-        .first();
-      if (await loginBtn.isVisible().catch(() => false)) {
-        await loginBtn.click();
-      }
+      await dismissPreloaderIfVisible(page);
+      const loginBtn = page.getByTestId("cavos-login-btn");
+      await expect(loginBtn).toBeVisible({ timeout: 15_000 });
+      await loginBtn.click();
+      await expect(page.getByTestId("wallet-address")).toBeVisible({ timeout: 60_000 });
 
-      const claimBtn = page
-        .getByRole("button", { name: /claim|prove|withdraw|settle/i })
-        .or(page.getByTestId("claim-submit-btn"))
-        .first();
+      const claimBtn = page.getByTestId("claim-submit-btn");
+      await expect(claimBtn).toBeEnabled({ timeout: 60_000 });
       await claimBtn.click();
 
-      await expect(
-        page.getByText(/claimed|settled|compliance receipt/i).first(),
-      ).toBeVisible({ timeout: 90_000 });
+      await expect(page.getByTestId("compliance-receipt-card")).toBeVisible({ timeout: 120_000 });
 
       if (senderAddrText) {
         const senderMatch = /\b[GC][A-Z2-7]{55}\b/.exec(senderAddrText);
@@ -399,7 +370,7 @@ test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1
       return;
     }
 
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const { webUrl, cfg } = requireLiveContext();
     expect(hasDeployedContracts(cfg), "Live double-claim check requires deployed vaultContractId").toBe(
       true,
@@ -409,47 +380,28 @@ test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1
     const cleanupAuth = await enableVirtualAuthenticator(page);
     try {
       await gotoRoute(page, webUrl, "/create");
-      const amountInput = page
-        .getByLabel(/amount|usdc/i)
-        .or(page.getByPlaceholder(/amount|usdc|10/i))
-        .or(page.getByTestId("amount-input"))
-        .first();
-      await amountInput.fill("1");
-      await page
-        .getByRole("button", { name: /create|mint|deposit|generate/i })
-        .or(page.getByTestId("create-note-submit"))
-        .first()
-        .click();
+      await connectQuickUsdcWallet(page);
 
-      const linkOutput = page
-        .getByTestId("claim-link-output")
-        .or(page.locator('input[value*="#"], a[href*="#"], code:has-text("#")'))
-        .first();
+      const amountInput = page.getByTestId("amount-input");
+      await amountInput.fill("1");
+      await page.getByTestId("create-note-submit").click();
+
+      const linkOutput = page.getByTestId("claim-link-output");
       await expect(linkOutput).toBeVisible({ timeout: 90_000 });
-      const tagName = await linkOutput.evaluate((el) => el.tagName.toLowerCase());
-      const rawLink =
-        tagName === "input"
-          ? await linkOutput.inputValue()
-          : tagName === "a"
-            ? ((await linkOutput.getAttribute("href")) ?? "")
-            : ((await linkOutput.textContent()) ?? "").trim();
+      const rawLink = await linkOutput.inputValue();
       const noteHash = new URL(rawLink, webUrl).hash;
 
       await gotoRoute(page, webUrl, `/claim${noteHash}`);
-      const loginBtn = page
-        .getByRole("button", { name: /passkey|cavos|seedless|sign in|connect/i })
-        .first();
-      if (await loginBtn.isVisible().catch(() => false)) {
-        await loginBtn.click();
-      }
-      await page
-        .getByRole("button", { name: /claim|prove|withdraw|settle/i })
-        .or(page.getByTestId("claim-submit-btn"))
-        .first()
-        .click();
-      await expect(page.getByText(/claimed|settled|compliance receipt/i).first()).toBeVisible({
-        timeout: 90_000,
-      });
+      await dismissPreloaderIfVisible(page);
+      const loginBtn = page.getByTestId("cavos-login-btn");
+      await expect(loginBtn).toBeVisible({ timeout: 15_000 });
+      await loginBtn.click();
+      await expect(page.getByTestId("wallet-address")).toBeVisible({ timeout: 60_000 });
+
+      const claimBtn = page.getByTestId("claim-submit-btn");
+      await expect(claimBtn).toBeEnabled({ timeout: 60_000 });
+      await claimBtn.click();
+      await expect(page.getByTestId("compliance-receipt-card")).toBeVisible({ timeout: 120_000 });
 
       // Attempt second claim on a fresh page
       const secondPage = await context.newPage();
@@ -457,22 +409,9 @@ test.describe("F05: Browser ZK Proof & Private USDC Settlement", { tag: ["@tier1
       const cleanup2 = await enableVirtualAuthenticator(secondPage);
       try {
         await gotoRoute(secondPage, webUrl, `/claim${noteHash}`);
-        const login2 = secondPage
-          .getByRole("button", { name: /passkey|cavos|seedless|sign in|connect/i })
-          .first();
-        if (await login2.isVisible().catch(() => false)) {
-          await login2.click();
-        }
-        const claimBtn2 = secondPage
-          .getByRole("button", { name: /claim|prove|withdraw|settle/i })
-          .or(secondPage.getByTestId("claim-submit-btn"))
-          .first();
-        if (await claimBtn2.isEnabled().catch(() => false)) {
-          await claimBtn2.click();
-        }
-        await expect(
-          secondPage.getByText(/already claimed|nullifier|spent|used/i).first(),
-        ).toBeVisible({ timeout: 30_000 });
+        await dismissPreloaderIfVisible(secondPage);
+        await expect(secondPage.getByText("Already claimed")).toBeVisible({ timeout: 45_000 });
+        await expect(secondPage.getByTestId("claim-submit-btn")).toBeDisabled();
         secondSentinels.assertNoErrors();
       } finally {
         await cleanup2();

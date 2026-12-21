@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, ExternalLink, Search, ShieldCheck } from "lucide-react";
 import { BackToHomeLink } from "../../components/BackToHomeLink";
 import { WalletBar, type ConnectedWallet } from "../../components/WalletBar";
@@ -13,8 +13,15 @@ import type { VaultSigner } from "../../lib/stellar/vault";
 
 export default function EscrowPage() {
   const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
-  const [escrowId, setEscrowId] = useState(() => `vc-escrow-${Date.now().toString(36)}`);
+  const [escrowId, setEscrowId] = useState("");
   const [approver, setApprover] = useState("");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setEscrowId((prev) => prev || `vc-escrow-${Date.now().toString(36)}`);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   const [recipient, setRecipient] = useState("");
   const [amountInput, setAmountInput] = useState("1.00");
   const [milestoneTitle, setMilestoneTitle] = useState("Deliver verified milestone");
@@ -103,7 +110,7 @@ export default function EscrowPage() {
     setBusy(action);
     setError("");
     setLastTxHash("");
-    const id = (lookupId || escrowId).trim();
+    const id = (escrowId || lookupId).trim();
     if (!id) {
       setError("Enter an escrow ID.");
       setBusy(null);
@@ -149,7 +156,8 @@ export default function EscrowPage() {
               <span className="vc-metallic-text">Escrow milestones</span>
             </h1>
             <p className="mt-2 text-pretty text-sm text-[var(--vc-text-secondary)]">
-              Manage single-release milestone escrows bound to conditional VeilCash bearer notes.
+              Manage standalone single-release milestone escrows on veilcash_escrow and bind
+              escrow IDs into VeilCash note and audit metadata via cryptographic escrowTag commitments.
               {TRUSTLESS_WORK_API_KEY
                 ? " Connected to the Trustless Work Dev API."
                 : " Using the direct veilcash_escrow Soroban contract on Stellar Testnet."}

@@ -30,8 +30,8 @@ import { validateComplianceReceipt, type ComplianceReceipt } from "../../src/hel
 
 const DUMMY_ACCOUNT = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 const SAMPLE_CONTRACT = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
-const FORGED_SECRET = "41".repeat(32);
-const FORGED_COMMITMENT = "42".repeat(32);
+const FORGED_SECRET = "15".repeat(32);
+const FORGED_COMMITMENT = "16".repeat(32);
 
 function makeDummyProofScVal(opts?: { g1Len?: number; g2Len?: number }): xdr.ScVal {
   const g1Len = opts?.g1Len ?? 64;
@@ -130,8 +130,8 @@ test.describe(
         version: 1,
         noteCommitment: "11".repeat(32),
         nullifierHash: "22".repeat(32),
-        viewingTag: "33".repeat(32),
-        merkleRoot: "44".repeat(32),
+        viewingTag: "17".repeat(32),
+        merkleRoot: "18".repeat(32),
         amountUsdc: "1.00",
         localCurrency: "USD",
         localAmount: "1.00",
@@ -171,7 +171,7 @@ test.describe(
     test("[T2-F05] rejects unknown or stale Merkle root not present in vault root history", async ({
       page,
     }) => {
-      const unknownRootHex = "55".repeat(32);
+      const unknownRootHex = "25".repeat(32);
       expect(isValidBn254Hex(unknownRootHex)).toBe(true);
 
       if (isDryRun()) {
@@ -228,8 +228,8 @@ test.describe(
         version: 1,
         noteCommitment: "11".repeat(32),
         nullifierHash: "22".repeat(32),
-        viewingTag: "33".repeat(32),
-        merkleRoot: "44".repeat(32),
+        viewingTag: "17".repeat(32),
+        merkleRoot: "18".repeat(32),
         amountUsdc: "1.00",
         localCurrency: "USD",
         localAmount: "1.00",
@@ -362,7 +362,7 @@ test.describe(
       if (await manualInput.isVisible()) {
         await manualInput.fill("https://veilcash.pro/claim#v=1&s=bad");
         const loadBtn = page
-          .getByRole("button", { name: /load|parse|decode|open/i })
+          .getByRole("button", { name: /inspect|load|parse|decode|open/i })
           .first();
         if (await loadBtn.isVisible()) {
           await loadBtn.click();

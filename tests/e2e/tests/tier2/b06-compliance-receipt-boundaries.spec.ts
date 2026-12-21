@@ -20,8 +20,8 @@ function makeValidReceipt(overrides: Record<string, unknown> = {}): ComplianceRe
     version: 1,
     noteCommitment: "11".repeat(32),
     nullifierHash: "22".repeat(32),
-    viewingTag: "33".repeat(32),
-    merkleRoot: "44".repeat(32),
+    viewingTag: "13".repeat(32),
+    merkleRoot: "14".repeat(32),
     amountUsdc: "25.00",
     localCurrency: "EUR",
     localAmount: "23.10",
@@ -51,6 +51,8 @@ test.describe(
     test("[T2-F06] rejects tampered ComplianceReceipt cryptographic, recipient, amount, and tx fields", async ({
       page,
     }) => {
+      expect(validateComplianceReceipt(makeValidReceipt()).valid).toBe(true);
+
       const zeroHex = "00".repeat(32);
       const modulusHex = BN254_FR_MODULUS.toString(16).padStart(64, "0");
 

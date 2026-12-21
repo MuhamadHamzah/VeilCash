@@ -103,10 +103,10 @@ test.describe("F06: Selective Disclosure Compliance Receipt & Verifier", { tag: 
     await expect(jsonInput).toBeVisible();
     await jsonInput.fill(JSON.stringify(receipt, null, 2));
 
-    const verifyBtn = page.getByRole("button", { name: /verify|check|validate/i }).first();
+    const verifyBtn = page.getByRole("button", { name: "Verify offline" });
     await verifyBtn.click();
 
-    await expect(page.getByText(/verified|valid|authentic/i).first()).toBeVisible();
+    await expect(page.getByText("Receipt verified valid")).toBeVisible();
     sentinels.assertNoErrors();
   });
 
@@ -152,11 +152,12 @@ test.describe("F06: Selective Disclosure Compliance Receipt & Verifier", { tag: 
     await expect(jsonInput).toBeVisible();
     await jsonInput.fill(JSON.stringify(receipt, null, 2));
 
-    const verifyBtn = page.getByRole("button", { name: /verify|check|validate/i }).first();
+    const verifyBtn = page.getByRole("button", { name: "Verify offline" });
     await verifyBtn.click();
 
-    await expect(page.getByText(/verified|valid|authentic/i).first()).toBeVisible();
-    await expect(page.getByText(new RegExp(receipt.nullifierHash.slice(0, 12), "i")).first()).toBeVisible();
+    await expect(page.getByText("Receipt verified valid")).toBeVisible();
+    await expect(page.getByText("Offline schema & field bounds: Valid")).toBeVisible();
+    await expect(jsonInput).toHaveValue(new RegExp(receipt.nullifierHash.slice(0, 12), "i"));
 
     sentinels.assertNoErrors();
   });
@@ -186,17 +187,15 @@ test.describe("F06: Selective Disclosure Compliance Receipt & Verifier", { tag: 
       .first();
     await jsonInput.fill(JSON.stringify(tampered, null, 2));
 
-    const verifyBtn = page.getByRole("button", { name: /verify|check|validate/i }).first();
+    const verifyBtn = page.getByRole("button", { name: "Verify offline" });
     await verifyBtn.click();
 
-    await expect(
-      page.getByText(/invalid|tampered|failed|unverified|error/i).first(),
-    ).toBeVisible();
+    await expect(page.getByText("Receipt verification failed")).toBeVisible();
 
     // Verify valid receipt renders cleanly in print media
     await jsonInput.fill(JSON.stringify(valid, null, 2));
     await verifyBtn.click();
-    await expect(page.getByText(/verified|valid|authentic/i).first()).toBeVisible();
+    await expect(page.getByText("Receipt verified valid")).toBeVisible();
     await page.emulateMedia({ media: "print" });
     await expect(page.locator("main").first()).toBeVisible();
 

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -56,6 +56,24 @@ function requireLiveContext(): { webUrl: string; cfg: VeilCashE2EConfig } {
   return { webUrl: cfg.webUrl!, cfg };
 }
 
+async function dismissPreloaderIfVisible(page: Page): Promise<void> {
+  const preloader = page.getByRole("status", { name: "Loading VeilCash" });
+  if (await preloader.isVisible().catch(() => false)) {
+    await page.keyboard.press("Escape").catch(() => {});
+    await expect(preloader).toBeHidden({ timeout: 5_000 }).catch(() => {});
+  }
+}
+
+async function connectQuickUsdcWallet(page: Page): Promise<string> {
+  await dismissPreloaderIfVisible(page);
+  const faucetBtn = page.getByRole("button", { name: "Quick Testnet wallet + 10 USDC" });
+  await expect(faucetBtn).toBeVisible({ timeout: 15_000 });
+  await faucetBtn.click();
+  const addrEl = page.getByTestId("wallet-address");
+  await expect(addrEl).toBeVisible({ timeout: 60_000 });
+  return ((await addrEl.textContent()) ?? "").trim();
+}
+
 test.describe("F08: Trustless Work / Soroban Milestone Escrow", { tag: ["@tier1", "@f08"] }, () => {
   test("[T1-F08] renders Trustless Work / Soroban milestone escrow toggle on /create", async ({
     page,
@@ -75,21 +93,11 @@ test.describe("F08: Trustless Work / Soroban Milestone Escrow", { tag: ["@tier1"
     const sentinels = attachErrorSentinels(page);
     await gotoRoute(page, webUrl, "/create");
 
-    const escrowToggle = page
-      .getByRole("switch", { name: /escrow|trustless work|milestone/i })
-      .or(page.getByRole("checkbox", { name: /escrow|trustless work|milestone/i }))
-      .or(page.getByLabel(/escrow|trustless work|milestone/i))
-      .or(page.getByTestId("escrow-toggle"))
-      .first();
+    const escrowToggle = page.getByTestId("escrow-toggle");
     await expect(escrowToggle).toBeVisible();
     await escrowToggle.click();
 
-    await expect(
-      page
-        .getByLabel(/milestone|approver|escrow/i)
-        .or(page.getByPlaceholder(/milestone|approver|G\.\.\./i))
-        .first(),
-    ).toBeVisible();
+    await expect(page.getByTestId("escrow-milestone-title")).toBeVisible();
 
     sentinels.assertNoErrors();
   });
@@ -166,7 +174,7 @@ test.describe("F08: Trustless Work / Soroban Milestone Escrow", { tag: ["@tier1"
       return;
     }
 
-    test.setTimeout(120_000);
+    test.setTimeout(150_000);
     const { webUrl, cfg } = requireLiveContext();
     expect(hasDeployedContracts(cfg), "Live F08 requires deployed escrowContractId").toBe(true);
     const escrowExists = await checkContractExists(cfg.escrowContractId!, cfg.rpcUrl);
@@ -174,34 +182,26 @@ test.describe("F08: Trustless Work / Soroban Milestone Escrow", { tag: ["@tier1"
 
     const sentinels = attachErrorSentinels(page);
     await gotoRoute(page, webUrl, "/escrow");
+    await connectQuickUsdcWallet(page);
 
-    const titleInput = page
-      .getByLabel(/milestone|title|description/i)
-      .or(page.getByPlaceholder(/milestone|title/i))
-      .or(page.getByTestId("escrow-milestone-title"))
-      .first();
-    if (await titleInput.isVisible().catch(() => false)) {
-      await titleInput.fill("E2E Milestone #1");
-    }
+    const titleInput = page.getByTestId("escrow-milestone-title");
+    await titleInput.fill("E2E Milestone #1");
 
-    const amountInput = page
-      .getByLabel(/amount|usdc/i)
-      .or(page.getByPlaceholder(/amount|usdc/i))
-      .or(page.getByTestId("escrow-amount-input"))
-      .first();
-    if (await amountInput.isVisible().catch(() => false)) {
-      await amountInput.fill("5");
-    }
+    const amountInput = page.getByTestId("escrow-amount-input");
+    await amountInput.fill("1");
 
-    const initBtn = page
-      .getByRole("button", { name: /initialize|create.*escrow/i })
-      .or(page.getByTestId("escrow-init-btn"))
-      .first();
+    const initBtn = page.getByTestId("escrow-init-btn");
     await initBtn.click();
+    await expect(page.getByText("Escrow state loaded from Stellar Testnet.")).toBeVisible({
+      timeout: 60_000,
+    });
 
-    await expect(
-      page.getByText(/initialized|funded|created|active|[0-9a-f]{64}/i).first(),
-    ).toBeVisible({ timeout: 60_000 });
+    const fundBtn = page.getByRole("button", { name: "Fund USDC" });
+    await fundBtn.click();
+    await expect(page.getByText("Escrow fund confirmed on Stellar Testnet.")).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.getByText("true / false / false")).toBeVisible({ timeout: 30_000 });
 
     sentinels.assertNoErrors();
   });
@@ -219,7 +219,7 @@ test.describe("F08: Trustless Work / Soroban Milestone Escrow", { tag: ["@tier1"
       return;
     }
 
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const { webUrl, cfg } = requireLiveContext();
     expect(hasDeployedContracts(cfg), "Live F08 lifecycle requires deployed escrowContractId").toBe(
       true,
@@ -227,32 +227,40 @@ test.describe("F08: Trustless Work / Soroban Milestone Escrow", { tag: ["@tier1"
 
     const sentinels = attachErrorSentinels(page);
     await gotoRoute(page, webUrl, "/escrow");
+    await connectQuickUsdcWallet(page);
 
-    const initBtn = page
-      .getByRole("button", { name: /initialize|create.*escrow/i })
-      .or(page.getByTestId("escrow-init-btn"))
-      .first();
-    if (await initBtn.isVisible().catch(() => false)) {
-      await initBtn.click();
-    }
+    await page.getByTestId("escrow-amount-input").fill("1");
 
-    const approveBtn = page
-      .getByRole("button", { name: /approve/i })
-      .or(page.getByTestId("escrow-approve-btn"))
-      .first();
-    await expect(approveBtn).toBeVisible({ timeout: 60_000 });
-    await approveBtn.click();
-
-    const releaseBtn = page
-      .getByRole("button", { name: /release/i })
-      .or(page.getByTestId("escrow-release-btn"))
-      .first();
-    await expect(releaseBtn).toBeVisible({ timeout: 60_000 });
-    await releaseBtn.click();
-
-    await expect(page.getByText(/released|completed|settled/i).first()).toBeVisible({
+    // 1. Initialize escrow
+    await page.getByTestId("escrow-init-btn").click();
+    await expect(page.getByText("Escrow state loaded from Stellar Testnet.")).toBeVisible({
       timeout: 60_000,
     });
+
+    // 2. Fund USDC
+    await page.getByRole("button", { name: "Fund USDC" }).click();
+    await expect(page.getByText("Escrow fund confirmed on Stellar Testnet.")).toBeVisible({
+      timeout: 60_000,
+    });
+
+    // 3. Mark delivered
+    await page.getByRole("button", { name: "Mark delivered" }).click();
+    await expect(page.getByText("Escrow status confirmed on Stellar Testnet.")).toBeVisible({
+      timeout: 60_000,
+    });
+
+    // 4. Approve milestone
+    await page.getByTestId("escrow-approve-btn").click();
+    await expect(page.getByText("Escrow approve confirmed on Stellar Testnet.")).toBeVisible({
+      timeout: 60_000,
+    });
+
+    // 5. Release funds
+    await page.getByTestId("escrow-release-btn").click();
+    await expect(page.getByText("Escrow release confirmed on Stellar Testnet.")).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.getByText("true / true / true")).toBeVisible({ timeout: 30_000 });
 
     sentinels.assertNoErrors();
   });

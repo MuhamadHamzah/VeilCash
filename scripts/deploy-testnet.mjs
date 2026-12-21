@@ -23,22 +23,16 @@ import * as snarkjs from "snarkjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-const VAULT_WASM_PATH = path.join(
-  REPO_ROOT,
-  "contracts",
-  "target",
-  "wasm32v1-none",
-  "release",
-  "veilcash_vault.wasm",
-);
-const ESCROW_WASM_PATH = path.join(
-  REPO_ROOT,
-  "contracts",
-  "target",
-  "wasm32v1-none",
-  "release",
-  "veilcash_escrow.wasm",
-);
+const CARGO_TARGET_DIR = process.env.CARGO_TARGET_DIR?.trim()
+  ? path.resolve(process.env.CARGO_TARGET_DIR.trim())
+  : path.join(REPO_ROOT, "contracts", "target");
+
+const VAULT_WASM_PATH = process.env.VAULT_WASM_PATH?.trim()
+  ? path.resolve(process.env.VAULT_WASM_PATH.trim())
+  : path.join(CARGO_TARGET_DIR, "wasm32v1-none", "release", "veilcash_vault.wasm");
+const ESCROW_WASM_PATH = process.env.ESCROW_WASM_PATH?.trim()
+  ? path.resolve(process.env.ESCROW_WASM_PATH.trim())
+  : path.join(CARGO_TARGET_DIR, "wasm32v1-none", "release", "veilcash_escrow.wasm");
 const VK_SOROBAN_PATH = path.join(REPO_ROOT, "circuits", "build", "vk_soroban.json");
 const CIRCUIT_WASM_PATH = path.join(
   REPO_ROOT,

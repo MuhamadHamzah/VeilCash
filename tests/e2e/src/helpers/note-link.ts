@@ -1,5 +1,3 @@
-import { StrKey } from "@stellar/stellar-sdk";
-
 export const BN254_FR_MODULUS =
   0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001n;
 
@@ -22,6 +20,7 @@ export interface NoteLinkPayload {
 }
 
 const HEX_64_RE = /^[0-9a-fA-F]{64}$/;
+const ESCROW_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 const UINT_RE = /^\d+$/;
 const POSITIVE_INT_RE = /^[1-9]\d*$/;
 const POSITIVE_DEC_RE = /^\d+(\.\d+)?$/;
@@ -77,18 +76,19 @@ export function validateNoteLink(payload: NoteLinkPayload): { valid: boolean; er
 
   if (
     typeof payload.localAmount !== "string" ||
-    !POSITIVE_DEC_RE.test(payload.localAmount) ||
-    !Number.isFinite(Number(payload.localAmount)) ||
-    Number(payload.localAmount) <= 0
+    (payload.localAmount !== "" &&
+      (!POSITIVE_DEC_RE.test(payload.localAmount) ||
+        !Number.isFinite(Number(payload.localAmount)) ||
+        Number(payload.localAmount) <= 0))
   ) {
-    errors.push(`localAmount must be a positive decimal string, got ${String(payload.localAmount)}`);
+    errors.push(`localAmount must be empty or a positive decimal string, got ${String(payload.localAmount)}`);
   }
 
   if (
     typeof payload.escrowId !== "string" ||
-    (payload.escrowId !== "" && !HEX_64_RE.test(payload.escrowId) && !StrKey.isValidContract(payload.escrowId))
+    (payload.escrowId !== "" && !ESCROW_ID_RE.test(payload.escrowId))
   ) {
-    errors.push("escrowId must be empty, 64-char hex, or a valid Stellar C... contract ID");
+    errors.push("escrowId must be empty or 1-128 alphanumeric, hyphen, or underscore characters");
   }
 
   if (typeof payload.memo !== "string" || payload.memo.length > 280) {
@@ -148,6 +148,10 @@ function normalizeMode(raw: string | null): NoteMode {
 }
 
 function decodeNoteCompatibilityFragment(rawNoteValue: string): URLSearchParams | Record<string, unknown> {
+  if (rawNoteValue.includes("v=") && rawNoteValue.includes("&")) {
+    return new URLSearchParams(rawNoteValue);
+  }
+
   let decoded = rawNoteValue;
   try {
     decoded = decodeURIComponent(rawNoteValue);
@@ -220,7 +224,7 @@ function payloadFromObject(obj: Record<string, unknown>): NoteLinkPayload {
   const leafIndex =
     typeof rawLeafIndex === "number" ? rawLeafIndex : parseStrictInt(String(rawLeafIndex ?? ""), "leafIndex");
 
-  const amountStroops = String(obj.amountStroops ?? obj.a ?? "").trim();
+  const amountStroops = String(obj.amountPerClaimStroops ?? obj.amountStroops ?? obj.a ?? "").trim();
 
   const rawTotalClaims = obj.totalClaims ?? obj.n;
   const totalClaims =
@@ -258,13 +262,16 @@ export function parseNoteLink(url: string): NoteLinkPayload {
   }
 
   const queryParams = new URLSearchParams(u.search);
-  if (
-    queryParams.has("s") ||
-    queryParams.has("secret") ||
-    queryParams.get("v") === "1" ||
-    queryParams.has("note")
-  ) {
-    throw new Error("Note link secret must reside in # fragment, never in ? query string");
+  for (const [key, val] of queryParams.entries()) {
+    const lowerKey = key.toLowerCase();
+    if (
+      lowerKey === "s" ||
+      lowerKey === "secret" ||
+      lowerKey === "note" ||
+      (lowerKey === "v" && val.trim() === "1")
+    ) {
+      throw new Error("Note link secret must reside in # fragment, never in ? query string");
+    }
   }
 
   const rawFragment = u.hash.startsWith("#") ? u.hash.slice(1) : u.hash;

@@ -117,6 +117,11 @@ export async function verifyReceiptOffline(
 ): Promise<ReceiptOfflineVerificationResult> {
   const errors: string[] = [];
 
+  const leakedKey = findForbiddenSenderKey(receipt);
+  if (leakedKey) {
+    errors.push(`Privacy violation: receipt contains forbidden field "${leakedKey}".`);
+  }
+
   if (receipt.version !== 1) {
     errors.push(`Unsupported receipt version: ${String(receipt.version)}`);
   }
@@ -282,13 +287,23 @@ const FORBIDDEN_SENDER_KEYS = [
   "source",
   "sourceaccount",
   "source_account",
+  "secret",
+  "secretkey",
+  "secret_key",
+  "mnemonic",
 ];
 
-function findForbiddenSenderKey(obj: unknown, prefix = ""): string | null {
+function findForbiddenSenderKey(
+  obj: unknown,
+  prefix = "",
+  visited: WeakSet<object> = new WeakSet(),
+): string | null {
   if (!obj || typeof obj !== "object") return null;
+  if (visited.has(obj)) return null;
+  visited.add(obj);
   if (Array.isArray(obj)) {
     for (let i = 0; i < obj.length; i++) {
-      const hit = findForbiddenSenderKey(obj[i], `${prefix}[${i}]`);
+      const hit = findForbiddenSenderKey(obj[i], `${prefix}[${i}]`, visited);
       if (hit) return hit;
     }
     return null;
@@ -298,7 +313,7 @@ function findForbiddenSenderKey(obj: unknown, prefix = ""): string | null {
     if (FORBIDDEN_SENDER_KEYS.includes(normalized)) {
       return prefix ? `${prefix}.${k}` : k;
     }
-    const nested = findForbiddenSenderKey(v, prefix ? `${prefix}.${k}` : k);
+    const nested = findForbiddenSenderKey(v, prefix ? `${prefix}.${k}` : k, visited);
     if (nested) return nested;
   }
   return null;

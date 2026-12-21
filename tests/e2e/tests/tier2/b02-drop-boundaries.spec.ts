@@ -9,7 +9,7 @@ import {
 } from "../../src/helpers/note-link";
 
 const VALID_SECRET = "12".repeat(32);
-const VALID_COMMITMENT = "34".repeat(32);
+const VALID_COMMITMENT = "24".repeat(32);
 
 function makeValidDrop(overrides: Partial<NoteLinkPayload> = {}): NoteLinkPayload {
   return {
@@ -70,7 +70,7 @@ test.describe("B02: Multi-Claim DANA Kaget Drop Boundaries", { tag: ["@tier2", "
 
     const submitBtn = page
       .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-btn"))
+      .or(page.getByTestId("create-note-submit"))
       .first();
 
     for (const invalidSlots of ["0", "1"]) {
@@ -127,7 +127,7 @@ test.describe("B02: Multi-Claim DANA Kaget Drop Boundaries", { tag: ["@tier2", "
     if (Number(clampedOrRaw) > 100) {
       const submitBtn = page
         .getByRole("button", { name: /create|mint|deposit|generate/i })
-        .or(page.getByTestId("create-note-btn"))
+        .or(page.getByTestId("create-note-submit"))
         .first();
       const disabled = await submitBtn.isDisabled();
       if (!disabled) {
@@ -169,7 +169,7 @@ test.describe("B02: Multi-Claim DANA Kaget Drop Boundaries", { tag: ["@tier2", "
 
     const submitBtn = page
       .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-btn"))
+      .or(page.getByTestId("create-note-submit"))
       .first();
     if (!(await submitBtn.isDisabled())) {
       await submitBtn.click();
@@ -271,11 +271,11 @@ test.describe("B02: Multi-Claim DANA Kaget Drop Boundaries", { tag: ["@tier2", "
     await amountInput.fill("0");
     const submitBtn = page
       .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-btn"))
+      .or(page.getByTestId("create-note-submit"))
       .first();
     if (!(await submitBtn.isDisabled())) {
       await submitBtn.click();
-      await expect(page.getByText(/invalid|positive|greater than 0/i).first()).toBeVisible();
+      await expect(page.getByText(/invalid|positive|greater than (?:0|zero)/i).first()).toBeVisible();
     }
 
     sentinels.assertNoErrors();

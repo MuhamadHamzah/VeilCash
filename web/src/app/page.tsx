@@ -41,7 +41,7 @@ export default function HomePage() {
               <p className="mt-3 text-pretty text-sm leading-relaxed text-[var(--vc-text-secondary)]">
                 Mint 1-on-1 private vouchers or multi-claim drops up to 100 slots. Every note
                 carries a fragment-only spending secret, scannable QR code, and optional Trustless
-                Work escrow lock.
+                Work escrow tag.
               </p>
             </BlurFade>
 
@@ -135,8 +135,8 @@ export default function HomePage() {
                 Trustless Work escrow
               </h2>
               <p className="mt-1.5 text-pretty text-sm text-[var(--vc-text-secondary)]">
-                Bind optional milestone-gated escrow locks directly into the ZK commitment for
-                freelance and trade payouts.
+                Bind optional milestone escrow tags directly into the ZK commitment and audit
+                receipts for freelance and trade payouts.
               </p>
               <Link
                 href="/escrow/"

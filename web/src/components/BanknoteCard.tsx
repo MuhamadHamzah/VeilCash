@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   Check,
   Copy,
@@ -55,6 +55,8 @@ export function BanknoteCard({
   depositTxHash,
   isPreview = false,
 }: BanknoteCardProps) {
+  const uid = useId().replace(/:/g, "");
+  const guillocheId = `vc-guilloche-${uid}`;
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [copied, setCopied] = useState(false);
 
@@ -137,7 +139,7 @@ export function BanknoteCard({
         >
           <defs>
             <pattern
-              id="vc-guilloche"
+              id={guillocheId}
               width="24"
               height="24"
               patternUnits="userSpaceOnUse"
@@ -150,7 +152,7 @@ export function BanknoteCard({
               />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#vc-guilloche)" />
+          <rect width="100%" height="100%" fill={`url(#${guillocheId})`} />
         </svg>
 
         <div className="relative rounded-xl border border-[#e6c277]/35 bg-[#0e0d0b]/95 p-5 sm:p-6">

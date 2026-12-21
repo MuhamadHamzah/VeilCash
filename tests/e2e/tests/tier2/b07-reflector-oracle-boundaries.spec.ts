@@ -12,8 +12,8 @@ import {
 } from "../../src/helpers/note-link";
 import { queryReflectorLastPrice } from "../../src/helpers/stellar-testnet";
 
-const SAMPLE_SECRET = "51".repeat(32);
-const SAMPLE_COMMITMENT = "52".repeat(32);
+const SAMPLE_SECRET = "19".repeat(32);
+const SAMPLE_COMMITMENT = "1a".repeat(32);
 
 function makeCurrencyPayload(overrides: Partial<NoteLinkPayload> = {}): NoteLinkPayload {
   return {
@@ -153,13 +153,14 @@ test.describe(
 
       const { webUrl } = requireLiveContext();
       const sentinels = attachErrorSentinels(page);
-      // Abort external Soroban RPC requests to verify graceful fallback FX without HTTP >=500 sentinel noise
+      // Abort both Testnet and Mainnet Soroban RPC requests to exercise static fallback FX rate cleanly
       await page.route("https://soroban-testnet.stellar.org/**", (route) => route.abort("failed"));
+      await page.route("https://mainnet.sorobanrpc.com/**", (route) => route.abort("failed"));
 
       await gotoRoute(page, webUrl, "/create");
       const currencySelect = page
-        .getByLabel(/currency|local currency/i)
-        .or(page.getByTestId("currency-select"))
+        .getByTestId("currency-select")
+        .or(page.getByLabel(/currency|local currency/i))
         .first();
       if (await currencySelect.isVisible()) {
         const tag = await currencySelect.evaluate((el) => el.tagName.toLowerCase());
@@ -169,8 +170,12 @@ test.describe(
           }
         }
       }
+      await expect(page.getByText(/Fallback FX rate/i).first()).toBeVisible({ timeout: 15_000 });
       await expect(page.locator("main").first()).toBeVisible();
-      sentinels.assertNoErrors();
+      const unexpectedErrors = sentinels
+        .getErrors()
+        .filter((err) => !/Failed to load resource: net::ERR_FAILED/i.test(err));
+      expect(unexpectedErrors).toEqual([]);
     });
 
     test("[T2-F07] rejects invalid and unsupported currency codes outside TRY/EUR/IDR/CLP/USD", async ({
@@ -227,7 +232,8 @@ test.describe(
         "16000000000.00",
       );
 
-      for (const badLocal of ["0", "0.00", "-5", "NaN", "Infinity", ""]) {
+      expect(validateNoteLink(makeCurrencyPayload({ localAmount: "" })).valid).toBe(true);
+      for (const badLocal of ["0", "0.00", "-5", "NaN", "Infinity"]) {
         expect(validateNoteLink(makeCurrencyPayload({ localAmount: badLocal })).valid).toBe(false);
       }
 

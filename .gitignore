@@ -6,6 +6,7 @@ node_modules/
 out/
 .open-next/
 .wrangler/
+*.tsbuildinfo
 
 # Environment
 .env*
@@ -13,6 +14,7 @@ out/
 
 # Rust / Soroban
 contracts/target/
+contracts/*/test_snapshots/
 target/
 **/*.rs.bk
 
@@ -25,6 +27,7 @@ circuits/build/*_0001.zkey
 test-results/
 playwright-report/
 blob-report/
+tests/e2e/playwright-results.json
 
 # Logs & OS
 npm-debug.log*

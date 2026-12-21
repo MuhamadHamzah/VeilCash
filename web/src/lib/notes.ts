@@ -6,6 +6,7 @@ import { VeilCashVaultClient, type NoteMetadata, type VaultSigner } from "./stel
 import { bytes32BEToFr, frToHex, randomFr } from "./zk/field";
 import { PoseidonMerkleTree } from "./zk/merkle";
 import {
+  MAX_TOTAL_CLAIMS,
   decodeNoteLink,
   encodeNoteLink,
   type DecodedNotePayload,
@@ -15,15 +16,26 @@ import {
 import { computeCommitment, computeNullifier, generateNoteProof } from "./zk/prover";
 
 export const STROOPS_PER_USDC = 10_000_000n;
+export const MAX_AMOUNT_PER_CLAIM_STROOPS = (1n << 64n) - 1n;
+export const MAX_TOTAL_AMOUNT_STROOPS = (1n << 127n) - 1n;
 const DEPOSIT_TX_STORAGE_PREFIX = "veilcash:deposit-tx:";
 
-export function usdcToStroops(amount: string): bigint {
+export function usdcToStroops(
+  amount: string,
+  maxStroops: bigint = MAX_AMOUNT_PER_CLAIM_STROOPS,
+): bigint {
   const trimmed = amount.trim();
   if (!/^\d+(\.\d{1,7})?$/.test(trimmed)) {
     throw new RangeError("Enter an amount with up to 7 decimals");
   }
   const [whole, frac = ""] = trimmed.split(".");
-  return BigInt(whole) * STROOPS_PER_USDC + BigInt(frac.padEnd(7, "0"));
+  const stroops = BigInt(whole) * STROOPS_PER_USDC + BigInt(frac.padEnd(7, "0"));
+  if (stroops > maxStroops) {
+    throw new RangeError(
+      `Amount exceeds the maximum stroops limit (${stroopsToUsdc(maxStroops, 7)} USDC)`,
+    );
+  }
+  return stroops;
 }
 
 export function stroopsToUsdc(stroops: bigint, decimals = 2): string {
@@ -76,17 +88,32 @@ export async function createCashNote(
   onProgress: ProgressFn = () => {},
   vault = new VeilCashVaultClient(),
 ): Promise<CreatedNote> {
-  const amountPerClaim = usdcToStroops(input.amountPerClaimUsdc);
+  const amountPerClaim = usdcToStroops(input.amountPerClaimUsdc, MAX_AMOUNT_PER_CLAIM_STROOPS);
   if (amountPerClaim <= 0n) throw new RangeError("Amount must be greater than zero");
-  const totalClaims = Math.trunc(input.totalClaims);
+  if (amountPerClaim > MAX_AMOUNT_PER_CLAIM_STROOPS) {
+    throw new RangeError("Amount per claim exceeds the 64-bit maximum stroops limit (< 2^64).");
+  }
+  if (
+    !Number.isInteger(input.totalClaims) ||
+    input.totalClaims < 1 ||
+    input.totalClaims > MAX_TOTAL_CLAIMS
+  ) {
+    throw new RangeError(
+      `totalClaims must be an integer between 1 and maximum limit of ${MAX_TOTAL_CLAIMS}.`,
+    );
+  }
+  const totalClaims = input.totalClaims;
   const mode: NoteMode = totalClaims > 1 ? 1 : 0;
   const escrowId = input.escrowId.trim();
   const escrowTag = computeEscrowTag(escrowId);
+  const totalStroops = amountPerClaim * BigInt(totalClaims);
+  if (totalStroops > MAX_TOTAL_AMOUNT_STROOPS) {
+    throw new RangeError("Total deposit amount exceeds Soroban i128 maximum limit.");
+  }
 
   onProgress("Generating note secret in this browser");
   const secret = randomFr();
   const commitment = await computeCommitment(secret, amountPerClaim, totalClaims, mode, escrowTag);
-  const totalStroops = amountPerClaim * BigInt(totalClaims);
 
   onProgress("Depositing USDC into the Soroban vault");
   const { leafIndex, txHash } = await vault.deposit(signer, {

@@ -14,9 +14,6 @@ pub const ROOT_HISTORY_SIZE: u32 = 64;
 pub const EXPECTED_IC_LEN: u32 = 8;
 
 const INSTANCE_LIFETIME_THRESHOLD: u32 = 17_280;
-const INSTANCE_BUMP_AMOUNT: u32 = 518_400;
-const PERSISTENT_LIFETIME_THRESHOLD: u32 = 17_280;
-const PERSISTENT_BUMP_AMOUNT: u32 = 518_400;
 
 /// BN254 scalar field modulus r = 0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001
 pub const BN254_FR_MODULUS_BE: [u8; 32] = [
@@ -136,9 +133,9 @@ pub struct ClaimEvent {
 }
 
 fn bump_instance(env: &Env) {
-    env.storage()
-        .instance()
-        .extend_ttl(INSTANCE_LIFETIME_THRESHOLD, INSTANCE_BUMP_AMOUNT);
+    let max_ttl = env.storage().max_ttl();
+    let threshold = INSTANCE_LIFETIME_THRESHOLD.min(max_ttl);
+    env.storage().instance().extend_ttl(threshold, max_ttl);
 }
 
 fn set_persistent<V: soroban_sdk::IntoVal<Env, soroban_sdk::Val>>(
@@ -147,11 +144,8 @@ fn set_persistent<V: soroban_sdk::IntoVal<Env, soroban_sdk::Val>>(
     val: &V,
 ) {
     env.storage().persistent().set(key, val);
-    env.storage().persistent().extend_ttl(
-        key,
-        PERSISTENT_LIFETIME_THRESHOLD,
-        PERSISTENT_BUMP_AMOUNT,
-    );
+    let max_ttl = env.storage().max_ttl();
+    env.storage().persistent().extend_ttl(key, max_ttl, max_ttl);
 }
 
 /// Rejects any 32-byte big-endian scalar >= BN254_FR_MODULUS before Bn254Fr conversion,
@@ -319,7 +313,8 @@ impl VeilCashVault {
             .instance()
             .set(&DataKey::TotalDeposited, &0i128);
         env.storage().instance().set(&DataKey::TotalClaimed, &0i128);
-        bump_instance(&env);
+        let max_ttl = env.storage().max_ttl();
+        env.storage().instance().extend_ttl(max_ttl, max_ttl);
     }
 
     pub fn deposit(
@@ -342,6 +337,9 @@ impl VeilCashVault {
             return Err(VaultError::InvalidAmount);
         }
         let amount_per_claim = total_amount / (total_claims as i128);
+        if amount_per_claim > (u64::MAX as i128) {
+            return Err(VaultError::InvalidAmount);
+        }
 
         assert_canonical_fr(&env, &commitment)?;
         assert_canonical_fr(&env, &escrow_tag)?;
@@ -362,7 +360,7 @@ impl VeilCashVault {
 
         let token: Address = env.storage().instance().get(&DataKey::Token).unwrap();
         let token_client = TokenClient::new(&env, &token);
-        token_client.transfer(&from, &env.current_contract_address(), &total_amount);
+        token_client.transfer(&from, env.current_contract_address(), &total_amount);
 
         let zeros: Vec<BytesN<32>> = env.storage().instance().get(&DataKey::Zeros).unwrap();
         let mut filled_subtrees: Vec<BytesN<32>> = env
@@ -376,7 +374,7 @@ impl VeilCashVault {
         let mut current_hash = commitment.clone();
 
         for level in 0..MERKLE_DEPTH {
-            if current_index % 2 == 0 {
+            if current_index.is_multiple_of(2) {
                 let right = zeros.get_unchecked(level);
                 filled_subtrees.set(level, current_hash.clone());
                 current_hash = poseidon2(&env, &mut sponge, &current_hash, &right);
@@ -461,7 +459,7 @@ impl VeilCashVault {
         // because recipient is cryptographically bound via public input [2] (sha256_248).
         bump_instance(&env);
 
-        if amount_per_claim <= 0 {
+        if amount_per_claim <= 0 || amount_per_claim > (u64::MAX as i128) {
             return Err(VaultError::InvalidAmount);
         }
         validate_mode_and_claims(mode, total_claims)?;
@@ -574,9 +572,12 @@ impl VeilCashVault {
         }
         let end = start.saturating_add(limit).min(leaf_count);
         for i in start..end {
-            if let Some(leaf) = env.storage().persistent().get(&DataKey::Leaf(i)) {
-                out.push_back(leaf);
-            }
+            let leaf: BytesN<32> = env
+                .storage()
+                .persistent()
+                .get(&DataKey::Leaf(i))
+                .expect("missing leaf for index < leaf_count");
+            out.push_back(leaf);
         }
         out
     }

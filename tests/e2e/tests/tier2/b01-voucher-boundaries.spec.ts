@@ -45,7 +45,8 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
       expect(res.valid, `amountStroops="${badStroops}" must be rejected`).toBe(false);
     }
 
-    for (const badLocal of ["0", "0.00", "-5", "-0.01", "NaN", ""]) {
+    expect(validateNoteLink(makeValidVoucher({ localAmount: "" })).valid).toBe(true);
+    for (const badLocal of ["0", "0.00", "-5", "-0.01", "NaN"]) {
       const res = validateNoteLink(makeValidVoucher({ localAmount: badLocal }));
       expect(res.valid, `localAmount="${badLocal}" must be rejected`).toBe(false);
     }
@@ -76,7 +77,7 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
 
     const submitBtn = page
       .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-btn"))
+      .or(page.getByTestId("create-note-submit"))
       .first();
 
     for (const badAmount of ["0", "-1", "abc"]) {
@@ -85,7 +86,7 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
       if (!isDisabled) {
         await submitBtn.click();
         await expect(
-          page.getByText(/invalid|positive|greater than 0|enter.*amount|required/i).first(),
+          page.getByText(/invalid|positive|greater than (?:0|zero)|enter.*amount|required/i).first(),
         ).toBeVisible();
       }
     }
@@ -130,7 +131,7 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
     await amountInput.fill("0.00000001");
     const submitBtn = page
       .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-btn"))
+      .or(page.getByTestId("create-note-submit"))
       .first();
     const disabledOnSubStroop = await submitBtn.isDisabled();
     if (!disabledOnSubStroop) {
@@ -188,7 +189,7 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
 
     const submitBtn = page
       .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-btn"))
+      .or(page.getByTestId("create-note-submit"))
       .first();
     const isDisabled = await submitBtn.isDisabled();
     if (!isDisabled) {
@@ -287,7 +288,7 @@ test.describe("B01: 1-on-1 Private Voucher Boundaries", { tag: ["@tier2", "@f01"
       if (actualValue.length > 280) {
         const submitBtn = page
           .getByRole("button", { name: /create|mint|deposit|generate/i })
-          .or(page.getByTestId("create-note-btn"))
+          .or(page.getByTestId("create-note-submit"))
           .first();
         const disabled = await submitBtn.isDisabled();
         if (!disabled) {

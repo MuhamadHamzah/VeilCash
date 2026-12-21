@@ -3,7 +3,13 @@ import { Keypair } from "@stellar/stellar-sdk";
 import { computeEscrowTag } from "../../escrow/trustless-work";
 import { PoseidonMerkleTree } from "../../zk/merkle";
 import { computeCommitment, computeNullifier } from "../../zk/prover";
-import { buildComplianceReceipt, formatStroopsAsUsdc, verifyReceiptOffline } from "../receipt";
+import {
+  buildComplianceReceipt,
+  formatStroopsAsUsdc,
+  normalizeExternalReceipt,
+  verifyReceiptOffline,
+  type ComplianceReceipt,
+} from "../receipt";
 
 describe("compliance/receipt", () => {
   it("builds and verifies a Selective Disclosure ComplianceReceipt offline", async () => {
@@ -117,5 +123,43 @@ describe("compliance/receipt", () => {
     const disclosedSpoofed = await verifyReceiptOffline(spoofed, { secret });
     expect(disclosedSpoofed.valid).toBe(false);
     expect(disclosedSpoofed.errors.some((e) => e.includes("amountUsdc mismatch"))).toBe(true);
+  });
+
+  it("rejects receipts containing secret, secretkey, secret_key, or mnemonic fields and handles cyclic objects", async () => {
+    const secret = 777888999n;
+    const commitment = await computeCommitment(secret, 10_000_000n, 1, 0, 0n);
+    const nullifier = await computeNullifier(secret, 0);
+    const baseReceipt = await buildComplianceReceipt({
+      secret,
+      noteCommitment: commitment,
+      nullifierHash: nullifier,
+      merkleRoot: 12345n,
+      amountStroops: 10_000_000n,
+      totalClaims: 1,
+      claimIndex: 0,
+      localCurrency: "USD",
+      localAmount: "1.00",
+      mode: 0,
+      recipient: Keypair.random().publicKey(),
+      depositTxHash: "dep",
+      claimTxHash: "claim",
+    });
+
+    for (const key of ["secret", "secretKey", "secret_key", "mnemonic", "SECRET"]) {
+      const topLevel = { ...baseReceipt, [key]: "SSECRETKEYVALUE" };
+      expect(() => normalizeExternalReceipt(topLevel)).toThrow(/forbidden/i);
+
+      const nested = { ...baseReceipt, meta: { nested: { [key]: "word1 word2" } } };
+      expect(() => normalizeExternalReceipt(nested)).toThrow(/forbidden/i);
+
+      const offlineRes = await verifyReceiptOffline(topLevel as unknown as ComplianceReceipt);
+      expect(offlineRes.valid).toBe(false);
+      expect(offlineRes.errors.some((e) => /forbidden/i.test(e))).toBe(true);
+    }
+
+    const cyclic: Record<string, unknown> = { ...baseReceipt };
+    cyclic.self = cyclic;
+    const normalized = normalizeExternalReceipt(cyclic);
+    expect(normalized.version).toBe(1);
   });
 });

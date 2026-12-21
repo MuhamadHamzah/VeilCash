@@ -1,17 +1,34 @@
-import { Address, Keypair, scValToNative } from "@stellar/stellar-sdk";
+import { Address, Keypair, StrKey, scValToNative } from "@stellar/stellar-sdk";
 import {
   STELLAR_FRIENDBOT_URL,
   STELLAR_TESTNET_HORIZON_URL,
+  STELLAR_TESTNET_RPC_URL,
   TESTNET_USDC_ASSET_CODE,
   TESTNET_USDC_ASSET_ISSUER,
   TESTNET_USDC_SAC_ID,
 } from "./constants";
-import { createHorizonServer, simulateReadOnly } from "./rpc";
+import { createHorizonServer, createSorobanServer, simulateReadOnly } from "./rpc";
 
 export interface FriendbotResult {
   publicKey: string;
   funded: boolean;
   alreadyFunded: boolean;
+}
+
+export async function accountExistsOnSoroban(
+  publicKey: string,
+  rpcUrl = STELLAR_TESTNET_RPC_URL,
+): Promise<boolean> {
+  if (!StrKey.isValidEd25519PublicKey(publicKey)) {
+    return false;
+  }
+  try {
+    const server = createSorobanServer(rpcUrl);
+    await server.getAccount(publicKey);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function accountExistsOnHorizon(
@@ -30,9 +47,13 @@ export async function accountExistsOnHorizon(
 export async function fundWithFriendbot(
   publicKey: string,
   friendbotUrl = STELLAR_FRIENDBOT_URL,
-  horizonUrl = STELLAR_TESTNET_HORIZON_URL,
+  rpcUrl = STELLAR_TESTNET_RPC_URL,
 ): Promise<FriendbotResult> {
-  if (await accountExistsOnHorizon(publicKey, horizonUrl)) {
+  const effectiveRpcUrl =
+    !rpcUrl || rpcUrl === STELLAR_TESTNET_HORIZON_URL || /horizon/i.test(rpcUrl)
+      ? STELLAR_TESTNET_RPC_URL
+      : rpcUrl;
+  if (await accountExistsOnSoroban(publicKey, effectiveRpcUrl)) {
     return { publicKey, funded: true, alreadyFunded: true };
   }
 

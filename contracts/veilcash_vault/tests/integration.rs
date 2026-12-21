@@ -3,12 +3,12 @@ use soroban_poseidon::PoseidonSponge;
 use soroban_sdk::{
     contract, contractimpl,
     crypto::bn254::{Bn254Fr, Bn254G1Affine, Bn254G2Affine},
-    testutils::{Address as _, Events},
+    testutils::{storage::Persistent as _, Address as _, Events},
     token::{StellarAssetClient, TokenClient},
     vec, Address, BytesN, Env, Symbol, Vec, U256,
 };
 use veilcash_vault::{
-    sha256_248_bytes, Asset, Groth16Proof, Groth16VerificationKey, PriceData, VaultError,
+    sha256_248_bytes, Asset, DataKey, Groth16Proof, Groth16VerificationKey, PriceData, VaultError,
     VeilCashVault, VeilCashVaultClient, BN254_FR_MODULUS_BE,
 };
 
@@ -662,4 +662,122 @@ fn test_reflector_oracle_price_handles_some_and_none() {
 
     // Non-oracle contract address returns None cleanly without trapping
     assert_eq!(client.get_oracle_price(&token_id, &eur), None);
+}
+
+#[test]
+fn test_amount_per_claim_u64_bounds() {
+    let (env, client, sender, token_id, token_client, _) = setup_vault();
+    let sample = load_sample_vector();
+    let commitment = hex_to_bytes32(&env, &sample.commitment.hex);
+    let zero_tag = BytesN::from_array(&env, &[0u8; 32]);
+
+    let over_u64 = (u64::MAX as i128) + 1;
+
+    // deposit() rejects amount_per_claim = u64::MAX + 1 for total_claims = 1 (mode 0)
+    assert_eq!(
+        client.try_deposit(&sender, &commitment, &over_u64, &1, &0, &zero_tag),
+        Err(Ok(VaultError::InvalidAmount))
+    );
+
+    // deposit() rejects amount_per_claim = u64::MAX + 1 for total_claims = 2 (mode 1)
+    assert_eq!(
+        client.try_deposit(&sender, &commitment, &(over_u64 * 2), &2, &1, &zero_tag),
+        Err(Ok(VaultError::InvalidAmount))
+    );
+
+    // claim() rejects amount_per_claim = u64::MAX + 1 before proof/root checks
+    let recipient = Address::from_str(&env, &sample.recipient_address);
+    let root = hex_to_bytes32(&env, &sample.public_signals_hex[0]);
+    let nullifier_hash = hex_to_bytes32(&env, &sample.public_signals_hex[1]);
+    let proof = load_proof(&env, &sample.proof);
+    assert_eq!(
+        client.try_claim(
+            &proof,
+            &root,
+            &nullifier_hash,
+            &recipient,
+            &over_u64,
+            &1,
+            &0,
+            &zero_tag
+        ),
+        Err(Ok(VaultError::InvalidAmount))
+    );
+
+    // Boundary acceptance: deposit() accepts amount_per_claim = u64::MAX (total_claims = 1)
+    let max_u64 = u64::MAX as i128;
+    let token_admin_client = StellarAssetClient::new(&env, &token_id);
+    token_admin_client.mint(&sender, &max_u64);
+    let max_commitment = BytesN::from_array(&env, &[7u8; 32]);
+
+    let leaf_index = client.deposit(&sender, &max_commitment, &max_u64, &1, &0, &zero_tag);
+    assert_eq!(leaf_index, 0);
+    assert_eq!(token_client.balance(&client.address), max_u64);
+    let meta = client.get_note_metadata(&max_commitment).unwrap();
+    assert_eq!(meta.amount_per_claim, max_u64);
+    assert_eq!(meta.total_claims, 1);
+    assert_eq!(meta.mode, 0);
+}
+
+#[test]
+fn test_persistent_ttl_max_and_get_leaves_panics_on_missing_leaf() {
+    let (env, client, sender, _, _, sac_asset) = setup_vault();
+    let sample = load_sample_vector();
+
+    let commitment = hex_to_bytes32(&env, &sample.commitment.hex);
+    let zero_tag = BytesN::from_array(&env, &[0u8; 32]);
+    let amount = 10_000_000i128;
+
+    let idx0 = client.deposit(&sender, &commitment, &amount, &1u32, &0u32, &zero_tag);
+    assert_eq!(idx0, 0);
+
+    let recipient = Address::from_str(&env, &sample.recipient_address);
+    let root = hex_to_bytes32(&env, &sample.public_signals_hex[0]);
+    let nullifier_hash = hex_to_bytes32(&env, &sample.public_signals_hex[1]);
+    let proof = load_proof(&env, &sample.proof);
+    ensure_trustline(&env, &recipient, &sac_asset);
+
+    client.claim(
+        &proof,
+        &root,
+        &nullifier_hash,
+        &recipient,
+        &amount,
+        &1u32,
+        &0u32,
+        &zero_tag,
+    );
+
+    // Verify Leaf(0), NoteMeta(commitment), and Nullifier(nullifier_hash) all received max_ttl()
+    env.as_contract(&client.address, || {
+        let max_ttl = env.storage().max_ttl();
+        assert_eq!(env.storage().persistent().get_ttl(&DataKey::Leaf(0)), max_ttl);
+        assert_eq!(
+            env.storage()
+                .persistent()
+                .get_ttl(&DataKey::NoteMeta(commitment.clone())),
+            max_ttl
+        );
+        assert_eq!(
+            env.storage()
+                .persistent()
+                .get_ttl(&DataKey::Nullifier(nullifier_hash.clone())),
+            max_ttl
+        );
+    });
+
+    // Deposit a second leaf so leaf_count == 2
+    let commitment2 = BytesN::from_array(&env, &[9u8; 32]);
+    let idx1 = client.deposit(&sender, &commitment2, &amount, &1u32, &0u32, &zero_tag);
+    assert_eq!(idx1, 1);
+    assert_eq!(
+        client.get_leaves(&0, &2),
+        vec![&env, commitment, commitment2]
+    );
+
+    // Remove Leaf(0) while leaf_count == 2; get_leaves must panic rather than silently shifting indices
+    env.as_contract(&client.address, || {
+        env.storage().persistent().remove(&DataKey::Leaf(0));
+    });
+    assert!(client.try_get_leaves(&0, &2).is_err());
 }

@@ -17,7 +17,7 @@ import {
 import { startStaticServer } from "../../src/helpers/static-server";
 
 const VALID_SECRET = "21".repeat(32);
-const VALID_COMMITMENT = "43".repeat(32);
+const VALID_COMMITMENT = "23".repeat(32);
 
 function makePayload(overrides: Partial<NoteLinkPayload> = {}): NoteLinkPayload {
   return {

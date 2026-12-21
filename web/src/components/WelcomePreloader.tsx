@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 // Module-level guard: plays once on initial app load, never on client-side route transitions.
 let hasPlayedWelcome = false;
@@ -16,6 +16,7 @@ const KEYSTONE_PATH = "M32 16.5L36 21.5L32 26.5L28 21.5L32 16.5Z";
 
 export function WelcomePreloader() {
   const [visible, setVisible] = useState<boolean>(() => !hasPlayedWelcome);
+  const shouldReduceMotion = useReducedMotion();
   const uid = useId().replace(/:/g, "");
 
   const bgId = `vc-pre-bg-${uid}`;
@@ -42,7 +43,7 @@ export function WelcomePreloader() {
       () => {
         dismiss();
       },
-      prefersReduced ? 0 : 1650,
+      shouldReduceMotion || prefersReduced ? 0 : 1650,
     );
 
     function onKeyDown(e: KeyboardEvent) {
@@ -56,7 +57,7 @@ export function WelcomePreloader() {
       window.clearTimeout(autoTimer);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [visible, dismiss]);
+  }, [visible, dismiss, shouldReduceMotion]);
 
   return (
     <AnimatePresence>
@@ -70,9 +71,12 @@ export function WelcomePreloader() {
           initial={{ y: "0%" }}
           exit={{
             y: "-100%",
-            transition: { duration: 0.48, ease: [0.76, 0, 0.24, 1] },
+            pointerEvents: "none",
+            transition: shouldReduceMotion
+              ? { duration: 0 }
+              : { duration: 0.48, ease: [0.76, 0, 0.24, 1] },
           }}
-          className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden border-b border-[#e6c277]/25 bg-[#050505] select-none"
+          className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden border-b border-[#e6c277]/25 bg-[#050505] select-none ${visible ? "cursor-pointer" : "pointer-events-none"}`}
         >
           {/* Ambient radial champagne aura forged during phase 2 */}
           <motion.div
@@ -93,7 +97,7 @@ export function WelcomePreloader() {
               opacity: 0,
               y: -16,
               scale: 0.98,
-              transition: { duration: 0.24, ease: "easeOut" },
+              transition: shouldReduceMotion ? { duration: 0 } : { duration: 0.24, ease: "easeOut" },
             }}
             className="relative flex flex-col items-center"
           >

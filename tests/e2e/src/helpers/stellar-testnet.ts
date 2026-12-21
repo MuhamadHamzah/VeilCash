@@ -69,17 +69,23 @@ function resolveRpcUrl(horizonOrRpcUrl?: string): string {
   return trimmed;
 }
 
-function createRpcServer(rpcUrl: string): rpc.Server {
-  let allowHttp = false;
+function isLocalHttpUrl(rawUrl: string): boolean {
   try {
-    const parsed = new URL(rpcUrl);
-    allowHttp =
+    const parsed = new URL(rawUrl);
+    return (
       parsed.protocol === "http:" &&
-      (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
+      (parsed.hostname === "127.0.0.1" ||
+        parsed.hostname === "localhost" ||
+        parsed.hostname === "::1" ||
+        parsed.hostname === "[::1]")
+    );
   } catch {
-    allowHttp = false;
+    return false;
   }
-  return new rpc.Server(rpcUrl, allowHttp ? { allowHttp: true } : undefined);
+}
+
+function createRpcServer(rpcUrl: string): rpc.Server {
+  return new rpc.Server(rpcUrl, isLocalHttpUrl(rpcUrl) ? { allowHttp: true } : undefined);
 }
 
 export async function checkRpcHealth(rpcUrl?: string): Promise<RpcHealthResult> {
@@ -372,7 +378,10 @@ export async function verifyNoSenderReceiverLink(
   }
 
   const resolvedHorizon = horizonUrl?.trim() || getConfig().horizonUrl;
-  const horizon = new Horizon.Server(resolvedHorizon);
+  const horizon = new Horizon.Server(
+    resolvedHorizon,
+    isLocalHttpUrl(resolvedHorizon) ? { allowHttp: true } : undefined,
+  );
 
   const [depositTx, claimTx, depositOps, claimOps, depositEffects, claimEffects] = await Promise.all([
     horizon.transactions().transaction(depositTxHash).call(),

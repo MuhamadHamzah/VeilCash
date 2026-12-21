@@ -1,4 +1,7 @@
+import path from "node:path";
 import type { NextConfig } from "next";
+
+const webRoot = typeof __dirname === "string" ? __dirname : path.resolve(process.cwd());
 
 const nodeBuiltinFallbacks = {
   fs: false,
@@ -14,13 +17,16 @@ const nodeBuiltinFallbacks = {
 } as const;
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   devIndicators: false,
   output: "export",
+  outputFileTracingRoot: webRoot,
   images: {
     unoptimized: true,
   },
   trailingSlash: true,
   turbopack: {
+    root: webRoot,
     resolveAlias: {
       fs: { browser: "./src/lib/empty-stub.ts" },
       path: { browser: "./src/lib/empty-stub.ts" },
@@ -40,6 +46,13 @@ const nextConfig: NextConfig = {
       ...(config.resolve.fallback ?? {}),
       ...nodeBuiltinFallbacks,
     };
+    config.ignoreWarnings = [
+      ...(config.ignoreWarnings ?? []),
+      {
+        module: /node_modules[/\\](?:.+[/\\])?web-worker[/\\](?:cjs|src)[/\\]node/,
+        message: /Critical dependency: the request of a dependency is an expression/,
+      },
+    ];
     return config;
   },
 };

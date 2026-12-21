@@ -9,6 +9,8 @@ import { BanknoteCard } from "../../components/BanknoteCard";
 import { WalletBar, type ConnectedWallet } from "../../components/WalletBar";
 import { BlurFade } from "../../components/ui/motion-primitives";
 import {
+  MAX_AMOUNT_PER_CLAIM_STROOPS,
+  MAX_TOTAL_AMOUNT_STROOPS,
   createCashNote,
   stroopsToUsdc,
   usdcToStroops,
@@ -89,6 +91,8 @@ export default function CreateNotePage() {
       parsedAmountStroops = usdcToStroops(amountInput);
       if (parsedAmountStroops <= 0n) {
         amountError = "Amount must be greater than zero.";
+      } else if (parsedAmountStroops > MAX_AMOUNT_PER_CLAIM_STROOPS) {
+        amountError = "Amount per claim exceeds the 64-bit maximum stroops limit.";
       }
     }
   } catch (err) {
@@ -105,6 +109,9 @@ export default function CreateNotePage() {
 
   const perClaimNumber = Number(parsedAmountStroops) / 1e7;
   const totalStroops = parsedAmountStroops * BigInt(Math.max(1, totalClaims));
+  if (!amountError && totalStroops > MAX_TOTAL_AMOUNT_STROOPS) {
+    amountError = "Total deposit exceeds Soroban i128 maximum limit.";
+  }
   const localAmountStr =
     reflectorLock && quote && perClaimNumber > 0
       ? formatLocalCurrencyValue(perClaimNumber, quote)
@@ -434,7 +441,7 @@ export default function CreateNotePage() {
                     onChange={(e) => handleToggleEscrow(e.target.checked)}
                     className="size-4 accent-[var(--vc-accent)]"
                   />
-                  Bind Trustless Work escrow lock
+                  Bind Trustless Work / Soroban escrow tag (ZK audit binding)
                 </label>
                 <Link
                   href="/escrow/"
@@ -451,7 +458,7 @@ export default function CreateNotePage() {
                       htmlFor="vc-escrow-id"
                       className="block text-xs text-[var(--vc-text-secondary)]"
                     >
-                      Escrow ID (hashed into ZK escrowTag)
+                      Escrow ID (hashed into ZK escrowTag for cryptographic note & audit binding)
                     </label>
                     <input
                       id="vc-escrow-id"

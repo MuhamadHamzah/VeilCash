@@ -21,8 +21,8 @@ const UNDEPLOYED_C = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM";
 
 const SAMPLE_NOTE: NoteLinkPayload = {
   version: 1,
-  secret: "31".repeat(32),
-  commitment: "32".repeat(32),
+  secret: "13".repeat(32),
+  commitment: "14".repeat(32),
   leafIndex: 0,
   amountStroops: "10000000",
   totalClaims: 1,

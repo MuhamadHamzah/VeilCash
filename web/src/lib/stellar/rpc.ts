@@ -36,6 +36,9 @@ export interface SubmittedTxResult {
 }
 
 export function createSorobanServer(rpcUrl = STELLAR_TESTNET_RPC_URL): rpc.Server {
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(rpcUrl)) {
+    return new rpc.Server(rpcUrl, { allowHttp: true });
+  }
   return new rpc.Server(rpcUrl);
 }
 

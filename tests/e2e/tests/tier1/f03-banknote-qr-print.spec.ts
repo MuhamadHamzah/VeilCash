@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -47,12 +47,30 @@ function requireLiveContext(): { webUrl: string; cfg: VeilCashE2EConfig } {
   return { webUrl: cfg.webUrl!, cfg };
 }
 
+async function dismissPreloaderIfVisible(page: Page): Promise<void> {
+  const preloader = page.getByRole("status", { name: "Loading VeilCash" });
+  if (await preloader.isVisible().catch(() => false)) {
+    await page.keyboard.press("Escape").catch(() => {});
+    await expect(preloader).toBeHidden({ timeout: 5_000 }).catch(() => {});
+  }
+}
+
+async function connectQuickUsdcWallet(page: Page): Promise<string> {
+  await dismissPreloaderIfVisible(page);
+  const faucetBtn = page.getByRole("button", { name: "Quick Testnet wallet + 10 USDC" });
+  await expect(faucetBtn).toBeVisible({ timeout: 15_000 });
+  await faucetBtn.click();
+  const addrEl = page.getByTestId("wallet-address");
+  await expect(addrEl).toBeVisible({ timeout: 60_000 });
+  return ((await addrEl.textContent()) ?? "").trim();
+}
+
 test.describe("F03: Interactive Banknote Card, QR, Share & Print", { tag: ["@tier1", "@f03"] }, () => {
   test("[T1-F03] renders interactive banknote card displaying denomination, mode, currency, and memo", async ({
     page,
   }) => {
     const sample = makeSampleNote({
-      amountStroops: "25000000",
+      amountStroops: "250000000",
       currency: "EUR",
       localAmount: "23.15",
       mode: "voucher",
@@ -97,10 +115,7 @@ test.describe("F03: Interactive Banknote Card, QR, Share & Print", { tag: ["@tie
     const noteUrl = buildNoteLink(webUrl, sample);
     await gotoRoute(page, webUrl, `/claim${new URL(noteUrl).hash}`);
 
-    const card = page
-      .getByTestId("banknote-card")
-      .or(page.locator("article, section").filter({ hasText: /usdc/i }))
-      .first();
+    const card = page.getByTestId("banknote-card");
     await expect(card).toBeVisible();
     await expect(card).toContainText(/25(\.00)?/);
     await expect(card).toContainText(/EUR/i);
@@ -147,39 +162,24 @@ test.describe("F03: Interactive Banknote Card, QR, Share & Print", { tag: ["@tie
       return;
     }
 
+    test.setTimeout(120_000);
     const { webUrl } = requireLiveContext();
     const sentinels = attachErrorSentinels(page);
     await gotoRoute(page, webUrl, "/create");
+    await connectQuickUsdcWallet(page);
 
-    const amountInput = page
-      .getByLabel(/amount|usdc/i)
-      .or(page.getByPlaceholder(/amount|usdc|10/i))
-      .or(page.getByTestId("amount-input"))
-      .first();
-    await amountInput.fill("10");
+    const amountInput = page.getByTestId("amount-input");
+    await amountInput.fill("2");
 
-    const submitBtn = page
-      .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-submit"))
-      .first();
+    const submitBtn = page.getByTestId("create-note-submit");
     await submitBtn.click();
 
-    const linkOutput = page
-      .getByTestId("claim-link-output")
-      .or(page.locator('input[value*="#"], a[href*="#"], code:has-text("#")'))
-      .first();
-    await expect(linkOutput).toBeVisible({ timeout: 60_000 });
+    const linkOutput = page.getByTestId("claim-link-output");
+    await expect(linkOutput).toBeVisible({ timeout: 90_000 });
+    const rawLink = await linkOutput.inputValue();
 
-    const tagName = await linkOutput.evaluate((el) => el.tagName.toLowerCase());
-    const rawLink =
-      tagName === "input"
-        ? await linkOutput.inputValue()
-        : tagName === "a"
-          ? ((await linkOutput.getAttribute("href")) ?? "")
-          : ((await linkOutput.textContent()) ?? "").trim();
-
-    const qrSelector =
-      '[data-testid="note-qr"] canvas, [data-testid="note-qr"] svg, [data-testid="note-qr"] img, canvas[aria-label*="qr" i], svg[aria-label*="qr" i], img[alt*="qr" i]';
+    const qrSelector = '[data-testid="note-qr"] img';
+    await expect(page.locator(qrSelector)).toBeVisible({ timeout: 15_000 });
     const decoded = await decodeQrFromSelector(page, qrSelector);
     expect(decoded, "Rendered QR code must decode cleanly").toBeTruthy();
 
@@ -207,34 +207,25 @@ test.describe("F03: Interactive Banknote Card, QR, Share & Print", { tag: ["@tie
       return;
     }
 
+    test.setTimeout(120_000);
     const { webUrl } = requireLiveContext();
     const sentinels = attachErrorSentinels(page);
     await gotoRoute(page, webUrl, "/create");
+    await connectQuickUsdcWallet(page);
 
-    const amountInput = page
-      .getByLabel(/amount|usdc/i)
-      .or(page.getByPlaceholder(/amount|usdc|10/i))
-      .or(page.getByTestId("amount-input"))
-      .first();
-    await amountInput.fill("5");
+    const amountInput = page.getByTestId("amount-input");
+    await amountInput.fill("2");
 
-    const submitBtn = page
-      .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-submit"))
-      .first();
+    const submitBtn = page.getByTestId("create-note-submit");
     await submitBtn.click();
 
-    const waLink = page
-      .locator('a[href*="wa.me"], a[href*="whatsapp.com"]')
-      .or(page.getByRole("link", { name: /whatsapp/i }))
-      .first();
-    const tgLink = page
-      .locator('a[href*="t.me/share"]')
-      .or(page.getByRole("link", { name: /telegram/i }))
-      .first();
+    await expect(page.getByTestId("claim-link-output")).toBeVisible({ timeout: 90_000 });
 
-    await expect(waLink).toBeVisible({ timeout: 60_000 });
-    await expect(tgLink).toBeVisible({ timeout: 60_000 });
+    const waLink = page.locator('a[href*="wa.me"]').first();
+    const tgLink = page.locator('a[href*="t.me/share"]').first();
+
+    await expect(waLink).toBeVisible({ timeout: 15_000 });
+    await expect(tgLink).toBeVisible({ timeout: 15_000 });
 
     const waHref = await waLink.getAttribute("href");
     const tgHref = await tgLink.getAttribute("href");
@@ -259,29 +250,22 @@ test.describe("F03: Interactive Banknote Card, QR, Share & Print", { tag: ["@tie
       return;
     }
 
+    test.setTimeout(120_000);
     const { webUrl } = requireLiveContext();
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const sentinels = attachErrorSentinels(page);
     await gotoRoute(page, webUrl, "/create");
+    await connectQuickUsdcWallet(page);
 
-    const amountInput = page
-      .getByLabel(/amount|usdc/i)
-      .or(page.getByPlaceholder(/amount|usdc|10/i))
-      .or(page.getByTestId("amount-input"))
-      .first();
-    await amountInput.fill("4");
+    const amountInput = page.getByTestId("amount-input");
+    await amountInput.fill("2");
 
-    const submitBtn = page
-      .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-submit"))
-      .first();
+    const submitBtn = page.getByTestId("create-note-submit");
     await submitBtn.click();
 
-    const copyBtn = page
-      .getByRole("button", { name: /copy.*link|copy/i })
-      .or(page.getByTestId("copy-claim-link"))
-      .first();
-    await expect(copyBtn).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId("claim-link-output")).toBeVisible({ timeout: 90_000 });
+    const copyBtn = page.getByTestId("copy-claim-link");
+    await expect(copyBtn).toBeVisible({ timeout: 15_000 });
     await copyBtn.click();
 
     const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
@@ -338,10 +322,7 @@ test.describe("F03: Interactive Banknote Card, QR, Share & Print", { tag: ["@tie
 
     await page.emulateMedia({ media: "print" });
 
-    const card = page
-      .getByTestId("banknote-card")
-      .or(page.locator("article, section").filter({ hasText: /usdc/i }))
-      .first();
+    const card = page.getByTestId("banknote-card");
     await expect(card).toBeVisible();
 
     const overflow = await page.evaluate(

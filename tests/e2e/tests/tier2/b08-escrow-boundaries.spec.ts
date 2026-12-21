@@ -99,8 +99,8 @@ test.describe(
       const escrowIdHex = "ab".repeat(32);
       const lockedLink = buildNoteLink("https://veilcash.pro", {
         version: 1,
-        secret: "61".repeat(32),
-        commitment: "62".repeat(32),
+        secret: "1b".repeat(32),
+        commitment: "1c".repeat(32),
         leafIndex: 0,
         amountStroops: "10000000",
         totalClaims: 1,
@@ -253,11 +253,11 @@ test.describe(
     test("[T2-F08] rejects malformed escrowId and invalid zero or negative milestone amounts", async ({
       page,
     }) => {
-      for (const badEscrow of [SAMPLE_G, "ab".repeat(31), "zz".repeat(32), "CNOTVALID"]) {
+      for (const badEscrow of ["bad escrow!@#", "x".repeat(129), "escrow/slash", "escrow:colon"]) {
         const linkRes = validateNoteLink({
           version: 1,
-          secret: "71".repeat(32),
-          commitment: "72".repeat(32),
+          secret: "1d".repeat(32),
+          commitment: "1e".repeat(32),
           leafIndex: 0,
           amountStroops: "10000000",
           totalClaims: 1,
@@ -271,10 +271,10 @@ test.describe(
 
         const rcptRes = validateComplianceReceipt({
           version: 1,
-          noteCommitment: "72".repeat(32),
-          nullifierHash: "73".repeat(32),
-          viewingTag: "74".repeat(32),
-          merkleRoot: "75".repeat(32),
+          noteCommitment: "1e".repeat(32),
+          nullifierHash: "1f".repeat(32),
+          viewingTag: "21".repeat(32),
+          merkleRoot: "22".repeat(32),
           amountUsdc: "1.00",
           localCurrency: "USD",
           localAmount: "1.00",

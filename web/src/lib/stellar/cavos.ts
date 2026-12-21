@@ -8,7 +8,6 @@ import {
 import { Keypair, xdr } from "@stellar/stellar-sdk";
 import {
   CAVOS_APP_ID,
-  STELLAR_TESTNET_HORIZON_URL,
   STELLAR_TESTNET_RPC_URL,
   TESTNET_USDC_ASSET_CODE,
   TESTNET_USDC_ASSET_ISSUER,
@@ -128,7 +127,7 @@ function createHandle(
       await wallet.create();
     }
     if (provider === "cavos-self-funded") {
-      await fundWithFriendbot(wallet.address, undefined, STELLAR_TESTNET_HORIZON_URL);
+      await fundWithFriendbot(wallet.address);
     }
   };
 

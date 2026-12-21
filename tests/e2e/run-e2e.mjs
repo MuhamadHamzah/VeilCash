@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -88,18 +88,52 @@ function runNodeCli(scriptRelPath, args, env = process.env) {
   const fullScript = path.join(__dirname, scriptRelPath);
   if (!fs.existsSync(fullScript)) {
     console.error(`Error: Missing CLI entrypoint "${fullScript}". Run npm install first.`);
-    return 1;
+    return Promise.resolve(1);
   }
-  const result = spawnSync(process.execPath, [fullScript, ...args], {
-    cwd: __dirname,
-    env,
-    stdio: "inherit",
+
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [fullScript, ...args], {
+      cwd: __dirname,
+      env,
+      stdio: "inherit",
+    });
+
+    let settled = false;
+    const onSignal = (sig) => {
+      if (!child.killed) {
+        child.kill(sig);
+      }
+    };
+
+    const cleanupListeners = () => {
+      process.off("SIGINT", onSignal);
+      process.off("SIGTERM", onSignal);
+    };
+
+    process.on("SIGINT", onSignal);
+    process.on("SIGTERM", onSignal);
+
+    child.on("error", (err) => {
+      if (settled) return;
+      settled = true;
+      cleanupListeners();
+      console.error(`Error running ${scriptRelPath}:`, err);
+      resolve(1);
+    });
+
+    child.on("close", (code, signal) => {
+      if (settled) return;
+      settled = true;
+      cleanupListeners();
+      if (typeof code === "number") {
+        resolve(code);
+      } else if (signal) {
+        resolve(1);
+      } else {
+        resolve(1);
+      }
+    });
   });
-  if (result.error) {
-    console.error(`Error running ${scriptRelPath}:`, result.error);
-    return 1;
-  }
-  return result.status ?? 1;
 }
 
 function runTypecheck(env = process.env) {
@@ -124,11 +158,11 @@ async function main() {
   if (dryRun) {
     const dryEnv = { ...process.env, VEILCASH_DRY_RUN: "1" };
 
-    const tscStatus = runTypecheck(dryEnv);
+    const tscStatus = await runTypecheck(dryEnv);
     if (tscStatus !== 0) process.exit(tscStatus);
 
     console.log("[e2e] Running helper contract self-check via tsx...");
-    const selfCheckStatus = runNodeCli("node_modules/tsx/dist/cli.mjs", ["src/self-check.ts"], dryEnv);
+    const selfCheckStatus = await runNodeCli("node_modules/tsx/dist/cli.mjs", ["src/self-check.ts"], dryEnv);
     if (selfCheckStatus !== 0) process.exit(selfCheckStatus);
 
     if (allSpecs.length === 0) {
@@ -145,7 +179,7 @@ async function main() {
 
     const listArgs = ["test", "--list", ...(useGrep ? ["--grep", useGrep] : [])];
     console.log(`[e2e] Running Playwright test discovery (${listArgs.join(" ")})...`);
-    const listStatus = runNodeCli("node_modules/@playwright/test/cli.js", listArgs, dryEnv);
+    const listStatus = await runNodeCli("node_modules/@playwright/test/cli.js", listArgs, dryEnv);
     if (listStatus !== 0) process.exit(listStatus);
 
     const runArgs = [
@@ -153,7 +187,7 @@ async function main() {
       ...(useGrep ? ["--grep", useGrep] : grepTag ? ["tests/smoke-infra.spec.ts"] : []),
     ];
     console.log(`[e2e] Running Playwright dry-run (${runArgs.join(" ")})...`);
-    const testStatus = runNodeCli("node_modules/@playwright/test/cli.js", runArgs, dryEnv);
+    const testStatus = await runNodeCli("node_modules/@playwright/test/cli.js", runArgs, dryEnv);
     process.exit(testStatus);
   }
 
@@ -178,7 +212,7 @@ async function main() {
     process.exit(1);
   }
 
-  const tscStatus = runTypecheck(process.env);
+  const tscStatus = await runTypecheck(process.env);
   if (tscStatus !== 0) process.exit(tscStatus);
 
   let serverHandle = null;
@@ -193,7 +227,7 @@ async function main() {
 
     const playArgs = ["test", ...(grepTag ? ["--grep", grepTag] : [])];
     console.log(`[live] Running Playwright (${playArgs.join(" ")})...`);
-    const status = runNodeCli("node_modules/@playwright/test/cli.js", playArgs, childEnv);
+    const status = await runNodeCli("node_modules/@playwright/test/cli.js", playArgs, childEnv);
     process.exitCode = status;
   } finally {
     if (serverHandle) {

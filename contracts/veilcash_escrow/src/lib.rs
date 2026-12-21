@@ -201,7 +201,7 @@ impl VeilCashEscrow {
         escrow.funded = true;
         save_escrow(&env, &escrow);
 
-        token_client.transfer(&from, &env.current_contract_address(), &escrow.amount);
+        token_client.transfer(&from, env.current_contract_address(), &escrow.amount);
 
         EscrowFundedEvent {
             id,

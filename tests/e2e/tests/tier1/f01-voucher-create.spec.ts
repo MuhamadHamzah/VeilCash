@@ -64,6 +64,24 @@ function requireLiveContext(): { webUrl: string; cfg: VeilCashE2EConfig } {
   return { webUrl: cfg.webUrl!, cfg };
 }
 
+async function dismissPreloaderIfVisible(page: Page): Promise<void> {
+  const preloader = page.getByRole("status", { name: "Loading VeilCash" });
+  if (await preloader.isVisible().catch(() => false)) {
+    await page.keyboard.press("Escape").catch(() => {});
+    await expect(preloader).toBeHidden({ timeout: 5_000 }).catch(() => {});
+  }
+}
+
+async function connectQuickUsdcWallet(page: Page): Promise<string> {
+  await dismissPreloaderIfVisible(page);
+  const faucetBtn = page.getByRole("button", { name: "Quick Testnet wallet + 10 USDC" });
+  await expect(faucetBtn).toBeVisible({ timeout: 15_000 });
+  await faucetBtn.click();
+  const addrEl = page.getByTestId("wallet-address");
+  await expect(addrEl).toBeVisible({ timeout: 60_000 });
+  return ((await addrEl.textContent()) ?? "").trim();
+}
+
 async function selectVoucherMode(page: Page): Promise<void> {
   const voucherToggle = page
     .getByRole("button", { name: /1-on-1|voucher|single/i })
@@ -188,46 +206,27 @@ test.describe("F01: 1-on-1 Private Cash Note Creation", { tag: ["@tier1", "@f01"
       return;
     }
 
+    test.setTimeout(120_000);
     const { webUrl } = requireLiveContext();
     const sentinels = attachErrorSentinels(page);
     await gotoRoute(page, webUrl, "/create");
+    await connectQuickUsdcWallet(page);
     await selectVoucherMode(page);
 
-    const amountInput = page
-      .getByLabel(/amount|usdc/i)
-      .or(page.getByPlaceholder(/amount|usdc|10/i))
-      .or(page.getByTestId("amount-input"))
-      .first();
+    const amountInput = page.getByTestId("amount-input");
     await amountInput.fill("5");
 
-    const memoInput = page
-      .getByLabel(/memo|note|message/i)
-      .or(page.getByPlaceholder(/memo|message|note/i))
-      .or(page.getByTestId("memo-input"))
-      .first();
+    const memoInput = page.getByTestId("memo-input");
     if ((await memoInput.count()) > 0 && (await memoInput.isVisible())) {
       await memoInput.fill("Coffee voucher");
     }
 
-    const submitBtn = page
-      .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-submit"))
-      .first();
+    const submitBtn = page.getByTestId("create-note-submit");
     await submitBtn.click();
 
-    const linkOutput = page
-      .getByTestId("claim-link-output")
-      .or(page.locator('input[value*="#"], a[href*="#"], code:has-text("#")'))
-      .first();
-    await expect(linkOutput).toBeVisible({ timeout: 60_000 });
-
-    const tagName = await linkOutput.evaluate((el) => el.tagName.toLowerCase());
-    const rawLink =
-      tagName === "input"
-        ? await linkOutput.inputValue()
-        : tagName === "a"
-          ? ((await linkOutput.getAttribute("href")) ?? "")
-          : ((await linkOutput.textContent()) ?? "").trim();
+    const linkOutput = page.getByTestId("claim-link-output");
+    await expect(linkOutput).toBeVisible({ timeout: 90_000 });
+    const rawLink = await linkOutput.inputValue();
 
     const resolvedUrl = new URL(rawLink, webUrl).toString();
     expect(new URL(resolvedUrl).search).toBe("");
@@ -262,42 +261,33 @@ test.describe("F01: 1-on-1 Private Cash Note Creation", { tag: ["@tier1", "@f01"
       return;
     }
 
+    test.setTimeout(180_000);
     const { webUrl } = requireLiveContext();
     const sentinels = attachErrorSentinels(page);
+    await gotoRoute(page, webUrl, "/create");
+    await connectQuickUsdcWallet(page);
 
-    const createOneVoucher = async (amount: string): Promise<NoteLinkPayload> => {
-      await gotoRoute(page, webUrl, "/create");
+    const createOneVoucher = async (amount: string, previousLink?: string): Promise<{ link: string; payload: NoteLinkPayload }> => {
       await selectVoucherMode(page);
-      const amountInput = page
-        .getByLabel(/amount|usdc/i)
-        .or(page.getByPlaceholder(/amount|usdc|10/i))
-        .or(page.getByTestId("amount-input"))
-        .first();
+      const amountInput = page.getByTestId("amount-input");
       await amountInput.fill(amount);
 
-      const submitBtn = page
-        .getByRole("button", { name: /create|mint|deposit|generate/i })
-        .or(page.getByTestId("create-note-submit"))
-        .first();
+      const submitBtn = page.getByTestId("create-note-submit");
       await submitBtn.click();
 
-      const linkOutput = page
-        .getByTestId("claim-link-output")
-        .or(page.locator('input[value*="#"], a[href*="#"], code:has-text("#")'))
-        .first();
-      await expect(linkOutput).toBeVisible({ timeout: 60_000 });
-      const tagName = await linkOutput.evaluate((el) => el.tagName.toLowerCase());
-      const rawLink =
-        tagName === "input"
-          ? await linkOutput.inputValue()
-          : tagName === "a"
-            ? ((await linkOutput.getAttribute("href")) ?? "")
-            : ((await linkOutput.textContent()) ?? "").trim();
-      return parseNoteLink(new URL(rawLink, webUrl).toString());
+      const linkOutput = page.getByTestId("claim-link-output");
+      await expect(linkOutput).toBeVisible({ timeout: 90_000 });
+      if (previousLink) {
+        await expect(linkOutput).not.toHaveValue(previousLink, { timeout: 90_000 });
+      }
+      const rawLink = await linkOutput.inputValue();
+      return { link: rawLink, payload: parseNoteLink(new URL(rawLink, webUrl).toString()) };
     };
 
-    const first = await createOneVoucher("2");
-    const second = await createOneVoucher("3");
+    const firstRes = await createOneVoucher("2");
+    const secondRes = await createOneVoucher("3", firstRes.link);
+    const first = firstRes.payload;
+    const second = secondRes.payload;
 
     expect(first.secret).not.toBe(second.secret);
     expect(first.commitment).not.toBe(second.commitment);
@@ -321,6 +311,7 @@ test.describe("F01: 1-on-1 Private Cash Note Creation", { tag: ["@tier1", "@f01"
       return;
     }
 
+    test.setTimeout(120_000);
     const { webUrl, cfg } = requireLiveContext();
     expect(hasDeployedContracts(cfg), "Live F01 deposit requires deployed vaultContractId").toBe(
       true,
@@ -330,31 +321,19 @@ test.describe("F01: 1-on-1 Private Cash Note Creation", { tag: ["@tier1", "@f01"
 
     const sentinels = attachErrorSentinels(page);
     await gotoRoute(page, webUrl, "/create");
+    await connectQuickUsdcWallet(page);
     await selectVoucherMode(page);
 
-    const amountInput = page
-      .getByLabel(/amount|usdc/i)
-      .or(page.getByPlaceholder(/amount|usdc|10/i))
-      .or(page.getByTestId("amount-input"))
-      .first();
+    const amountInput = page.getByTestId("amount-input");
     await amountInput.fill("1");
 
-    const submitBtn = page
-      .getByRole("button", { name: /create|mint|deposit|generate/i })
-      .or(page.getByTestId("create-note-submit"))
-      .first();
+    const submitBtn = page.getByTestId("create-note-submit");
     await submitBtn.click();
 
-    const linkOutput = page
-      .getByTestId("claim-link-output")
-      .or(page.locator('input[value*="#"], a[href*="#"], code:has-text("#")'))
-      .first();
+    const linkOutput = page.getByTestId("claim-link-output");
     await expect(linkOutput).toBeVisible({ timeout: 90_000 });
 
-    const txIndicator = page
-      .locator('a[href*="stellar.expert"], [data-testid="deposit-tx-hash"]')
-      .or(page.getByText(/[0-9a-f]{64}/i))
-      .first();
+    const txIndicator = page.getByTestId("deposit-tx-hash");
     await expect(txIndicator).toBeVisible({ timeout: 90_000 });
 
     sentinels.assertNoErrors();
